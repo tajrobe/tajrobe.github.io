@@ -1,0 +1,2 @@
+{%- assign m_clean = include.title | default: "" | strip | remove_first: "(" | remove_first: "«" | remove_first: '"' | remove_first: "'" | strip -%}
+{{- m_clean | slice: 0, 1 | default: "ت" -}}

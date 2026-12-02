@@ -1,134 +1,465 @@
 ---
 layout: default
 ---
-<link rel="stylesheet" href="/assets/static/css/company.css">
 
-<div class="tj-company bg-[var(--paper)] text-[var(--ink)] font-['Vazirmatn',sans-serif] min-h-screen pt-8 px-6 pb-12 max-[480px]:pt-6 max-[480px]:px-[1.1rem] max-[480px]:pb-10" dir="rtl">
+{%- assign comments = site.data.review[page.company_slug] -%}
+{%- assign comments_count = comments | size -%}
+{%- assign totalRate = 0.0 -%}
+{%- assign ratedCount = 0 -%}
+{%- assign star5 = 0 -%}
+{%- assign star4 = 0 -%}
+{%- assign star3 = 0 -%}
+{%- assign star2 = 0 -%}
+{%- assign star1 = 0 -%}
 
-  <div class="max-w-[760px] mx-auto">
-
-    {%- assign comments = site.data.review[page.company_slug] -%}
-    {%- assign totalRate = 0 -%}
-    {%- assign totalSize = comments | size -%}
-    {%- for comment in comments -%}
-      {%- if comment[1].rate == '' -%}
-        {%- assign totalSize = totalSize | minus: 1 -%}
+{%- if comments -%}
+  {%- for comment in comments -%}
+    {%- assign c_rate_raw = comment[1].rate -%}
+    {%- if c_rate_raw != '' and c_rate_raw != nil -%}
+      {%- assign c_rate = c_rate_raw | times: 1.0 -%}
+      {%- assign totalRate = totalRate | plus: c_rate -%}
+      {%- assign ratedCount = ratedCount | plus: 1 -%}
+      {%- if c_rate >= 4.5 -%}
+        {%- assign star5 = star5 | plus: 1 -%}
+      {%- elsif c_rate >= 3.5 -%}
+        {%- assign star4 = star4 | plus: 1 -%}
+      {%- elsif c_rate >= 2.5 -%}
+        {%- assign star3 = star3 | plus: 1 -%}
+      {%- elsif c_rate >= 1.5 -%}
+        {%- assign star2 = star2 | plus: 1 -%}
       {%- else -%}
-        {% assign totalRate = totalRate | plus: comment[1].rate %}
+        {%- assign star1 = star1 | plus: 1 -%}
       {%- endif -%}
-    {%- endfor -%}
-    {%- if totalSize <= 0 -%}{%- assign totalSize = 1 -%}{%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
 
-    <script type="application/ld+json">
-      {
-      "@context": "http://schema.org",
-      "@type": "MediaObject",
-      "name": "شرکت {{ page.title }}",
-      "aggregateRating": { "@type": "AggregateRating", "ratingValue": "{{ totalRate | divided_by: totalSize | round: 1 }}", "bestRating": "5", "ratingCount": "{{ comments.size }}" }
-      }
-    </script>
+{%- if ratedCount > 0 -%}
+  {%- assign avg_rate = totalRate | times: 1.0 | divided_by: ratedCount | round: 1 -%}
+  {%- assign avg_rate_ld = totalRate | times: 1.0 | divided_by: ratedCount | round: 1 -%}
+{%- else -%}
+  {%- assign avg_rate = 0 -%}
+  {%- assign avg_rate_ld = 0 -%}
+{%- endif -%}
 
-    <div class="flex items-center gap-4 mb-7">
-      <div class="flex items-center gap-4 w-full max-[480px]:flex-wrap">
-        <img class="w-14 h-14 rounded-[14px] object-cover shrink-0 border border-[var(--line)]" src="https://placehold.co/100?text={{ page.company_slug }}" alt="{{ post.title }}">
-        <div>
-          <h2 class="text-[var(--ink)] font-black text-2xl mb-[0.4rem]">{{ page.title }}</h2>
-          <div class="flex flex-wrap gap-[0.6rem] text-[0.8rem]">
-            <span class="bg-[var(--chip)] text-[var(--muted)] px-[0.7rem] py-1 rounded-full">{{ page.industry }}</span>
-            <span class="bg-[var(--chip)] text-[var(--muted)] px-[0.7rem] py-1 rounded-full">{{ page.size }}</span>
-            <a class="bg-[var(--chip)] text-[var(--accent-ink)] px-[0.7rem] py-1 rounded-full no-underline hover:underline" rel="nofollow" href="{{ page.site }}" target="_blank">{{ page.site }}</a>
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "MediaObject",
+    "name": "شرکت {{ page.title | escape }}",
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "{{ avg_rate_ld }}",
+      "bestRating": "5",
+      "ratingCount": "{{ comments_count }}"
+    }
+  }
+</script>
+
+<div class="bg-[#F8F7F4] text-[#141518] min-h-screen pt-6 sm:pt-8 pb-12" dir="rtl">
+  <div class="w-full max-w-[1440px] mx-auto px-6 lg:px-10">
+
+    <!-- Full-Width Company Header Card -->
+    <section class="bg-white border border-[#E8E5DC] rounded-2xl p-5 sm:p-6 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div class="flex items-start sm:items-center gap-4 min-w-0">
+          <div class="w-16 h-16 rounded-2xl bg-[#F2F0EA] text-[#141518] flex items-center justify-center font-bold text-2xl shrink-0" role="img" aria-label="{{ page.title }}">
+            {% include monogram.html title=page.title %}
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-[#141518] font-black text-xl sm:text-2xl leading-snug m-0">{{ page.title }}</h1>
+            <div class="flex flex-wrap gap-2 text-xs mt-2.5">
+              {%- assign p_industry = page.industry | default: "" | strip -%}
+              {%- if p_industry != "" -%}
+                <span class="bg-[#F2F0EA] text-[#3A3B42] px-3 py-1 rounded-full font-medium">{{ p_industry }}</span>
+              {%- endif -%}
+              {%- assign p_city = page.city | default: "" | strip -%}
+              {%- if p_city != "" -%}
+                <span class="bg-[#F2F0EA] text-[#3A3B42] px-3 py-1 rounded-full font-medium">{{ p_city }}</span>
+              {%- endif -%}
+              {%- assign p_size = page.size | default: "" | strip -%}
+              {%- if p_size != "" -%}
+                <span class="bg-[#F2F0EA] text-[#3A3B42] px-3 py-1 rounded-full font-medium">{{ p_size }}</span>
+              {%- endif -%}
+              {%- assign p_site = page.site | default: "" | strip -%}
+              {%- if p_site != "" -%}
+                <a class="bg-[#FBECE6] text-[#B83212] px-3 py-1 rounded-full font-medium hover:underline break-all" rel="nofollow noopener noreferrer" href="{{ p_site }}" target="_blank">{{ p_site }}</a>
+              {%- endif -%}
+            </div>
           </div>
         </div>
-        <div class="flex flex-col items-end gap-[0.15rem] mr-auto max-[480px]:mr-0 max-[480px]:flex-row max-[480px]:items-center max-[480px]:w-full max-[480px]:justify-start max-[480px]:gap-2">
-          <span class="order-first max-[480px]:order-none text-[1.4rem] max-[480px]:text-base font-black text-[var(--ink)]">{{ totalRate | divided_by: totalSize | round: 2 }} ({{ comments.size }} تجربه)</span>
-          <span class="relative inline-block text-[0.85rem] leading-none tracking-[2px]">
-            <span class="absolute top-0 right-0 overflow-hidden whitespace-nowrap text-[var(--accent)]" style="width: {{ totalRate | divided_by: totalSize | times: 20 | round: 2 }}%">★★★★★</span>
-            <span class="text-[var(--line)]">★★★★★</span>
-          </span>
-        </div>
-      </div>
-    </div>
 
-    <section id="review-suggest-section" class="bg-[var(--card)] border border-[var(--line)] rounded-2xl py-[1.1rem] px-[1.4rem] flex items-center justify-between gap-4 text-[0.92rem] text-[var(--body)] mb-6 flex-wrap max-[480px]:p-5">
-      <span>تجربه‌ی کار در {{ page.title }} را دارید؟</span>
-      <a id="review-suggest-section-link" class="bg-[var(--accent)] text-white font-bold py-[0.6rem] px-[1.3rem] rounded-[10px] no-underline text-[0.85rem] whitespace-nowrap hover:text-[var(--accent-tint)]" href="/review?slug={{ page.company_slug }}">ثبت تجربه‌ی کاری</a>
-    </section>
-
-    <section class="rounded-lg border border-gray-200 border-r-4 border-r-orange-500 bg-white p-4">
-      <div class="flex justify-between items-start gap-4 mb-[0.9rem] flex-wrap">
-        <h4 class="text-[0.8rem] text-[var(--muted)] font-medium">معرفی شرکت</h4>
-      </div>
-      <div class="[&_hr]:hidden">
-        <p class="leading-[1.9] text-[0.9rem] text-[var(--body)] mb-4 whitespace-pre-line">{{ content }}</p>
-        <div class="pt-3 text-[0.75rem] text-[var(--faint)] [&_a]:float-left pb-2 mb-2">
-          <a class="text-[var(--accent)] font-medium no-underline hover:text-[var(--accent-ink)]" href="{{ site.github }}blob/master/{{ page.path }}" target="_blank">ویرایش اطلاعات شرکت</a>
-        </div>
-      </div>
-    </section>
-
-    <h4 class="font-black text-[1.05rem] mt-7 mb-4">تجربه‌های کاری در {{ page.title }}</h4>
-    <div id="sorted-section"></div>
-
-    {%- for comment in comments -%}
-      {% assign commentDate = comment[1].date | slice: 0,10 | plus: 0 %}
-      {%- if comment[1].date == '' and comment[1].rate == '' -%}
-        <section class="tj-ribbon bg-[var(--card)] border border-[var(--line)] rounded-2xl p-[1.6rem] mb-[1.1rem] relative max-[480px]:p-5" data-ribbon="سالپا">
-      {%- elsif commentDate < 1635728400 -%}
-        <section class="tj-ribbon bg-[var(--card)] border border-[var(--line)] rounded-2xl p-[1.6rem] mb-[1.1rem] relative max-[480px]:p-5" data-ribbon="جابگای">
-      {%- else -%}
-        <section class="bg-[var(--card)] border border-[var(--line)] rounded-2xl p-[1.6rem] mb-[1.1rem] relative max-[480px]:p-5">
-      {%- endif -%}
-        <div class="flex justify-between items-start gap-4 mb-[0.9rem] flex-wrap">
-          <div>
-            <h4 class="font-bold text-[0.98rem] mb-1">{{ comment[1].job_name }} | {{ comment[1].state }}</h4>
-            {%- if comment[1].date != '' -%}
-              <time class="text-[0.75rem] text-[var(--muted)]" datetime="{{ comment[1].date | slice: 0,10 }}000">{{ comment[1].date | slice: 0,10 | date: '%B %d, %Y' }}</time>
-            {%- endif -%}
-          </div>
-          {%- if comment[1].rate != '' -%}
+        <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-1.5 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#F1EFEA] shrink-0">
           <div class="flex items-center gap-2">
-            <span class="relative inline-block text-[0.85rem] leading-none tracking-[2px]">
-              <span class="absolute top-0 right-0 overflow-hidden whitespace-nowrap text-[var(--accent)]" style="width: {{ comment[1].rate | times: 20 }}%">★★★★★</span>
-              <span class="text-[var(--line)]">★★★★★</span>
-            </span>
-            <span class="text-[0.72rem] text-[var(--muted)]">{{ comment[1].rate }}</span>
+            {%- if ratedCount > 0 -%}
+              <span class="text-2xl font-black text-[#141518]">{% include fa_num.html val=avg_rate %}</span>
+            {%- else -%}
+              <span class="text-sm font-bold text-[#7C7D86]">بدون امتیاز</span>
+            {%- endif -%}
+            {% include stars.html rate=avg_rate size=16 %}
           </div>
-          {%- endif -%}
-        </div>
-        <div class="[&_hr]:hidden">
-          <p class="leading-[1.9] text-[0.9rem] text-[var(--body)] mb-4 whitespace-normal">{{ comment[1].description | newline_to_br | strip_newlines | replace: '<p><br></p>', '' }}</p>
-          {% assign pros = comment[1].pros | split: "," %}
-          {% assign cons = comment[1].cons | split: "," %}
-          {%- if pros.size > 0 or cons.size > 0 -%}
-          <div class="flex flex-wrap gap-[0.45rem] mb-[1.1rem]">
-            {%- for pro in pros -%}<span class="text-[0.72rem] px-3 py-[0.3rem] rounded-full bg-[var(--accent-tint)] text-[var(--accent-ink)]">{{ pro | replace: '"', '' | replace: ']', '' | replace: '[', '' }}</span>{%- endfor -%}
-            {%- for con in cons -%}<span class="text-[0.72rem] px-3 py-[0.3rem] rounded-full bg-[var(--chip)] text-[var(--muted)]">{{ con | replace: '"', '' | replace: ']', '' | replace: '[', '' }}</span>{%- endfor -%}
-          </div>
-          {%- endif -%}
-          <div class="pt-3 mt-3 text-[0.75rem] text-[var(--faint)]">
-            <a class="text-[var(--faint)] font-medium no-underline hover:text-[var(--accent-ink)]" href="{{ site.github }}blob/master/_data/review/{{ page.company_slug }}/{{ comment[0] }}.yml" target="_blank">پیوند یکتای این تجربه‌ی کاری</a>
-          </div>
-          <div class="border-t border-[var(--line)] pt-3 mt-3 text-[0.75rem] text-[var(--faint)]">
-            <div>ℹ️ این تجربه، نظر شخصی یک فرد است و الزامی بر درستی/نادرستی آن نیست.</div>
+          <div class="flex items-center gap-2.5 text-xs">
+            <span class="text-[#7C7D86] font-medium">{% include fa_num.html val=comments_count comma=true %} تجربه</span>
+            <span class="text-[#DDDAD1]" aria-hidden="true">·</span>
+            <a class="text-[#E84722] hover:text-[#C93A18] font-medium no-underline hover:underline" href="{{ site.github }}blob/master/{{ page.path }}" target="_blank" rel="noopener noreferrer">ویرایش اطلاعات شرکت</a>
           </div>
         </div>
-      </section>
-    {%- endfor -%}
+      </div>
 
-    {% include disqus.html %}
+      {%- if ratedCount > 0 -%}
+      <!-- Compact 5★ to 1★ Rating Distribution Bars -->
+      <div class="border-t border-[#F1EFEA] mt-5 pt-4 grid grid-cols-1 sm:grid-cols-5 gap-2.5 sm:gap-4">
+        {%- for star_idx in (1..5) reversed -%}
+          {%- if star_idx == 5 -%}{%- assign sc = star5 -%}
+          {%- elsif star_idx == 4 -%}{%- assign sc = star4 -%}
+          {%- elsif star_idx == 3 -%}{%- assign sc = star3 -%}
+          {%- elsif star_idx == 2 -%}{%- assign sc = star2 -%}
+          {%- else -%}{%- assign sc = star1 -%}
+          {%- endif -%}
+          {%- assign s_pct = sc | times: 100.0 | divided_by: ratedCount | round: 0 -%}
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-[#3A3B42] font-bold shrink-0 w-7">{% include fa_num.html val=star_idx %} ★</span>
+            <div class="flex-1 h-2 rounded-full bg-[#F2F0EA] overflow-hidden">
+              <div class="h-full rounded-full bg-[#E84722]" style="width: {{ s_pct }}%"></div>
+            </div>
+            <span class="text-[#7C7D86] w-7 text-left shrink-0">{% include fa_num.html val=sc %}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+      {%- endif -%}
+    </section>
+
+    <!-- 12-Column Wide Grid: Reviews Feed (9 cols) + Sticky Company Info & CTA Sidebar (3 cols) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start">
+
+      <!-- Reviews Column (Right in RTL) -->
+      <div class="lg:col-span-9">
+
+        <!-- Review CTA Banner -->
+        <section id="review-suggest-section" class="bg-[#FBECE6] border border-[#F4CFC5] rounded-2xl py-4 px-5 flex items-center justify-between gap-4 text-sm text-[#141518] mb-6 flex-wrap">
+          <span class="font-bold">تجربه‌ی کار در {{ page.title }} را دارید؟</span>
+          <a id="review-suggest-section-link" class="bg-[#E84722] hover:bg-[#C93A18] text-white font-bold py-2.5 px-5 rounded-xl no-underline text-xs sm:text-sm whitespace-nowrap transition-colors" href="/review?slug={{ page.company_slug }}">ثبت تجربه‌ی کاری</a>
+        </section>
+
+        <!-- Reviews Section Header + Client-Side Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="font-black text-lg text-[#141518] m-0">
+            تجربه‌های کاری در {{ page.title }}
+            <span id="visible-reviews-count" class="text-xs font-medium text-[#7C7D86] mr-1">({% include fa_num.html val=comments_count comma=true %})</span>
+          </h2>
+          {%- if comments_count > 0 -%}
+          <div class="flex items-center gap-2">
+            <label for="review-sort-select" class="text-xs text-[#7C7D86] font-medium">ترتیب</label>
+            <select id="review-sort-select" class="bg-white border border-[#E8E5DC] hover:border-[#D0CBC0] rounded-xl px-3 py-1.5 text-xs font-medium text-[#141518] focus:outline-none focus:border-[#E84722] cursor-pointer">
+              <option value="newest" selected>جدیدترین</option>
+              <option value="highest">بالاترین امتیاز</option>
+              <option value="lowest">پایین‌ترین امتیاز</option>
+            </select>
+          </div>
+          {%- endif -%}
+        </div>
+
+        {%- if comments_count > 0 -%}
+        <div id="review-filter-pills" class="flex flex-wrap items-center gap-2 mb-5">
+          <button type="button" data-filter="all" class="rev-filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors bg-[#141518] text-white border-[#141518] cursor-pointer">همه</button>
+          <button type="button" data-filter="fulltime" class="rev-filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors bg-white text-[#3A3B42] border-[#E8E5DC] hover:border-[#141518] cursor-pointer">تمام وقت</button>
+          <button type="button" data-filter="interview" class="rev-filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors bg-white text-[#3A3B42] border-[#E8E5DC] hover:border-[#141518] cursor-pointer">مصاحبه</button>
+          <button type="button" data-filter="jobguy" class="rev-filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors bg-white text-[#3A3B42] border-[#E8E5DC] hover:border-[#141518] cursor-pointer">جابگای</button>
+          <button type="button" data-filter="salpa" class="rev-filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors bg-white text-[#3A3B42] border-[#E8E5DC] hover:border-[#141518] cursor-pointer">سالپا</button>
+        </div>
+        {%- endif -%}
+
+        <!-- Reviews Feed -->
+        <div id="reviews-list" class="space-y-4">
+          {%- if comments_count == 0 -%}
+            <div class="bg-white border border-[#E8E5DC] rounded-2xl p-8 text-center text-sm text-[#7C7D86]">
+              هنوز تجربه‌ای برای این شرکت ثبت نشده است. اولین نفر باشید!
+            </div>
+          {%- endif -%}
+
+          {%- for comment in comments -%}
+            {%- assign raw_date = comment[1].date | append: "" | slice: 0, 10 -%}
+            {%- assign comment_ts = raw_date | plus: 0 -%}
+            {%- assign c_rate_raw = comment[1].rate -%}
+            {%- assign is_salpa = false -%}
+            {%- assign is_jobguy = false -%}
+            {%- if comment[1].date == '' and c_rate_raw == '' -%}
+              {%- assign is_salpa = true -%}
+              {%- assign source_type = 'salpa' -%}
+            {%- elsif comment_ts > 0 and comment_ts < 1635728400 -%}
+              {%- assign is_jobguy = true -%}
+              {%- assign source_type = 'jobguy' -%}
+            {%- else -%}
+              {%- assign source_type = 'modern' -%}
+            {%- endif -%}
+
+            {%- assign c_job = comment[1].job_name | default: "" | strip -%}
+            {%- assign c_state = comment[1].state | default: "" | strip -%}
+
+            <article class="review-card bg-white border border-[#E8E5DC] hover:border-[#D0CBC0] hover:shadow-md rounded-2xl p-5 sm:p-6 transition-all"
+                     data-date="{{ comment_ts }}"
+                     data-rate="{% if c_rate_raw != '' and c_rate_raw != nil %}{{ c_rate_raw }}{% endif %}"
+                     data-source="{{ source_type }}"
+                     data-state="{{ c_state | escape }}"
+                     {% if is_salpa %}data-ribbon="سالپا"{% elsif is_jobguy %}data-ribbon="جابگای"{% endif %}>
+
+              <div class="flex justify-between items-start gap-4 mb-3.5 flex-wrap">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    {%- if is_salpa -%}
+                      <span class="tj-ribbon-badge">سالپا</span>
+                    {%- elsif is_jobguy -%}
+                      <span class="tj-ribbon-badge">جابگای</span>
+                    {%- endif -%}
+                    <h3 class="font-bold text-[15px] text-[#141518] m-0">
+                      {%- if c_job != '' and c_state != '' -%}
+                        {{ c_job }} <span class="text-[#DDDAD1] mx-1">|</span> <span class="text-[#3A3B42] font-medium text-xs sm:text-sm">{{ c_state }}</span>
+                      {%- elsif c_job != '' -%}
+                        {{ c_job }}
+                      {%- elsif c_state != '' -%}
+                        {{ c_state }}
+                      {%- else -%}
+                        تجربه‌ی کاری
+                      {%- endif -%}
+                    </h3>
+                  </div>
+                  {%- if comment_ts > 0 -%}
+                    <time class="text-xs text-[#7C7D86] block" datetime="{{ comment_ts }}000">{{ raw_date }}</time>
+                  {%- else -%}
+                    <span class="text-xs text-[#7C7D86] block">تاریخ نامشخص</span>
+                  {%- endif -%}
+                </div>
+
+                {%- if c_rate_raw != '' and c_rate_raw != nil -%}
+                  <div class="flex items-center gap-2 shrink-0">
+                    {% include stars.html rate=c_rate_raw size=14 %}
+                    <span class="text-xs font-bold text-[#141518]">{% include fa_num.html val=c_rate_raw %}</span>
+                  </div>
+                {%- endif -%}
+              </div>
+
+              <div class="[&_hr]:hidden">
+                <div class="leading-[1.9] text-sm text-[#3A3B42] mb-4 whitespace-normal break-words">
+                  {{ comment[1].description | newline_to_br | strip_newlines | replace: '<p><br></p>', '' }}
+                </div>
+
+                {%- assign raw_pros = comment[1].pros -%}
+                {%- assign raw_cons = comment[1].cons -%}
+                {%- if raw_pros and raw_pros != '' -%}
+                  {%- if raw_pros.first -%}
+                    {%- assign pros_list = raw_pros -%}
+                  {%- else -%}
+                    {%- assign pros_list = raw_pros | split: "," -%}
+                  {%- endif -%}
+                {%- else -%}
+                  {%- assign pros_list = "" | split: "," -%}
+                {%- endif -%}
+
+                {%- if raw_cons and raw_cons != '' -%}
+                  {%- if raw_cons.first -%}
+                    {%- assign cons_list = raw_cons -%}
+                  {%- else -%}
+                    {%- assign cons_list = raw_cons | split: "," -%}
+                  {%- endif -%}
+                {%- else -%}
+                  {%- assign cons_list = "" | split: "," -%}
+                {%- endif -%}
+
+                {%- if pros_list.size > 0 or cons_list.size > 0 -%}
+                  <div class="flex flex-wrap gap-1.5 mb-4">
+                    {%- for pro in pros_list -%}
+                      {%- assign clean_pro = pro | replace: '"', '' | replace: ']', '' | replace: '[', '' | strip -%}
+                      {%- if clean_pro != '' -%}
+                        <span class="text-xs px-3 py-1 rounded-full bg-[#ECF7F0] text-[#1D683C] border border-[#D1EAD9]">+ {{ clean_pro }}</span>
+                      {%- endif -%}
+                    {%- endfor -%}
+                    {%- for con in cons_list -%}
+                      {%- assign clean_con = con | replace: '"', '' | replace: ']', '' | replace: '[', '' | strip -%}
+                      {%- if clean_con != '' -%}
+                        <span class="text-xs px-3 py-1 rounded-full bg-[#FBECE6] text-[#B83212] border border-[#F4CFC5]">− {{ clean_con }}</span>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+
+                <div class="border-t border-[#F1EFEA] pt-3 mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#7C7D86]">
+                  <span>ℹ️ این تجربه، نظر شخصی یک فرد است و الزامی بر درستی/نادرستی آن نیست.</span>
+                  <a class="text-[#7C7D86] hover:text-[#E84722] font-medium no-underline transition-colors" href="{{ site.github }}blob/master/_data/review/{{ page.company_slug }}/{{ comment[0] }}.yml" target="_blank" rel="noopener noreferrer">پیوند یکتای تجربه</a>
+                </div>
+              </div>
+            </article>
+          {%- endfor -%}
+        </div>
+
+        <div id="no-filtered-reviews" class="hidden bg-white border border-[#E8E5DC] rounded-2xl p-8 text-center text-sm text-[#7C7D86] mt-4">
+          تجربه‌ای با این فیلتر یافت نشد.
+        </div>
+
+        {% include disqus.html %}
+      </div>
+
+      <!-- Sticky Sidebar (Left in RTL): Company Intro + Dark CTA -->
+      <aside class="lg:col-span-3 lg:sticky lg:top-20 self-start space-y-5">
+        <section class="bg-white border border-[#E8E5DC] rounded-2xl p-5">
+          <div class="flex justify-between items-center gap-3 mb-3">
+            <h2 class="text-sm text-[#141518] font-black m-0">معرفی شرکت</h2>
+            <a class="text-xs text-[#E84722] font-medium no-underline hover:underline" href="{{ site.github }}blob/master/{{ page.path }}" target="_blank" rel="noopener noreferrer">ویرایش</a>
+          </div>
+          <div class="[&_hr]:hidden leading-[1.85] text-xs sm:text-sm text-[#3A3B42]">
+            {{ content }}
+          </div>
+        </section>
+
+        <div class="bg-[#141518] text-white rounded-2xl p-5">
+          <h3 class="font-black text-sm m-0">تجربه‌ی کار در این شرکت را داشتی؟</h3>
+          <p class="text-[#B5B6BC] text-xs leading-relaxed mt-2 mb-0">
+            تجربه‌ات را ناشناس و صادقانه بنویس تا به بقیه کمک کند.
+          </p>
+          <a href="/review?slug={{ page.company_slug }}"
+             class="bg-white hover:bg-[#F2F0EA] text-[#141518] font-bold rounded-xl px-4 py-2 text-xs mt-4 inline-flex items-center gap-1.5 transition-colors">
+            <span>نوشتن تجربه</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </a>
+        </div>
+      </aside>
+
+    </div>
   </div>
 </div>
 
 <script>
-  let datetimes = [], occurrence = 0, url = new URL(window.location.href);
-  document.querySelectorAll('time').forEach((t) => { t.innerHTML = new Date(Number(t.getAttribute("datetime"))).toLocaleDateString('fa-IR') });
-  fetch('https://api.github.com/repos/tajrobe/tajrobe.github.io/commits?per_page=50').then(res => res.json()).then(trees => {
-    trees.forEach(function (t) { if (decodeURIComponent(url.pathname).replaceAll("/", "") == t.commit.message.split("/")[1]) occurrence++; });
-    document.querySelector("#review-suggest-section-link").href = (occurrence > 2)
-      ? "https://github.com/tajrobe/tajrobe.github.io/issues/new?assignees=tajrobe&labels=%D8%AB%D8%A8%D8%AA+%D8%AA%D8%AC%D8%B1%D8%A8%D9%87%E2%80%8C%DB%8C+%DA%A9%D8%A7%D8%B1%DB%8C&projects=&template=ADD_REVIEW_TEMPLATE.md"
-      : document.querySelector("#review-suggest-section-link").href + "&name=" + url.pathname.replaceAll("/", "");
-  });
-  if (url.searchParams.get("sendReview")) document.querySelector('#review-suggest-section').innerHTML = '<span>تجربه‌ی کاری شما با موفقیت ارسال شد و تا چند دقیقه‌ی دیگر، در این صفحه نمایش داده می‌شود. در این فاصله می‌توانید از ما <a href=/donate>حمایت کنید ❤️</a>.</span>';
-  for (let datetime of document.getElementsByTagName("time")) datetimes.push(datetime.getAttribute("datetime"));
-  if (datetimes.length > 0) for (let datetime of datetimes.sort().reverse()) document.getElementById("sorted-section").append(document.querySelector('[datetime="' + datetime + '"]').closest('section'));
+  (function () {
+    const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    function toFa(v) { return String(v).replace(/\d/g, d => FA_DIGITS[d]); }
+
+    const url = new URL(window.location.href);
+    const cleanPathName = url.pathname.replaceAll('/', '');
+
+    // Format review dates in Persian locale
+    document.querySelectorAll('time[datetime]').forEach(t => {
+      const ms = Number(t.getAttribute('datetime'));
+      if (ms > 0 && !isNaN(ms)) {
+        t.textContent = new Date(ms).toLocaleDateString('fa-IR');
+      }
+    });
+
+    // Attach &name= immediately so link always works even if GitHub API is rate-limited
+    const suggestLink = document.getElementById('review-suggest-section-link');
+    if (suggestLink && cleanPathName) {
+      suggestLink.href = suggestLink.href + '&name=' + cleanPathName;
+    }
+
+    // Spam-check against GitHub commits (resilient to 403 rate limits)
+    try {
+      fetch('https://api.github.com/repos/tajrobe/tajrobe.github.io/commits?per_page=50')
+        .then(res => res.ok ? res.json() : null)
+        .then(trees => {
+          if (!Array.isArray(trees) || !suggestLink) return;
+          let occurrence = 0;
+          const decodedSlug = decodeURIComponent(cleanPathName);
+          trees.forEach(t => {
+            const msg = t && t.commit && t.commit.message ? t.commit.message : '';
+            if (decodedSlug && decodedSlug === msg.split('/')[1]) occurrence++;
+          });
+          if (occurrence > 2) {
+            suggestLink.href = 'https://github.com/tajrobe/tajrobe.github.io/issues/new?assignees=tajrobe&labels=%D8%AB%D8%A8%D8%AA+%D8%AA%D8%AC%D8%B1%D8%A8%D9%87%E2%80%8C%DB%8C+%DA%A9%D8%A7%D8%B1%DB%8C&projects=&template=ADD_REVIEW_TEMPLATE.md';
+          }
+        })
+        .catch(() => {});
+    } catch (e) {}
+
+    // Submitted review confirmation banner
+    if (url.searchParams.get('sendReview')) {
+      const suggestSection = document.getElementById('review-suggest-section');
+      if (suggestSection) {
+        suggestSection.innerHTML = '<span class="font-medium leading-relaxed">تجربه‌ی کاری شما با موفقیت ارسال شد و تا چند دقیقه‌ی دیگر، در این صفحه نمایش داده می‌شود. در این فاصله می‌توانید از ما <a href="/donate" class="text-[#E84722] font-bold underline">حمایت کنید ❤️</a>.</span>';
+      }
+    }
+
+    // Unified Sorting & Filtering of Review Cards
+    const reviewsList = document.getElementById('reviews-list');
+    const cards = Array.from(document.querySelectorAll('.review-card'));
+    const filterButtons = document.querySelectorAll('.rev-filter-pill');
+    const sortSelect = document.getElementById('review-sort-select');
+    const countLabel = document.getElementById('visible-reviews-count');
+    const emptyNotice = document.getElementById('no-filtered-reviews');
+
+    let activeFilter = 'all';
+    let activeSort = 'newest';
+
+    function matchesFilter(card, filter) {
+      if (filter === 'all') return true;
+      const source = card.dataset.source || '';
+      const state = (card.dataset.state || '').replace(/\u200c/g, ' ');
+      if (filter === 'jobguy') return source === 'jobguy';
+      if (filter === 'salpa') return source === 'salpa';
+      if (filter === 'fulltime') return state.includes('تمام وقت');
+      if (filter === 'interview') return state.includes('مصاحبه');
+      return true;
+    }
+
+    function applySortAndFilter() {
+      if (!reviewsList || cards.length === 0) return;
+
+      const sorted = cards.slice().sort((a, b) => {
+        const da = Number(a.dataset.date || 0);
+        const db = Number(b.dataset.date || 0);
+        const raRaw = a.dataset.rate;
+        const rbRaw = b.dataset.rate;
+        const ra = raRaw === '' ? null : Number(raRaw);
+        const rb = rbRaw === '' ? null : Number(rbRaw);
+
+        if (activeSort === 'newest') {
+          return db - da;
+        }
+        if (activeSort === 'highest') {
+          const av = ra === null ? -1 : ra;
+          const bv = rb === null ? -1 : rb;
+          return (bv - av) || (db - da);
+        }
+        if (activeSort === 'lowest') {
+          const av = ra === null ? 999 : ra;
+          const bv = rb === null ? 999 : rb;
+          return (av - bv) || (db - da);
+        }
+        return 0;
+      });
+
+      let visibleCount = 0;
+      sorted.forEach(card => {
+        const show = matchesFilter(card, activeFilter);
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
+        reviewsList.appendChild(card);
+      });
+
+      if (countLabel) countLabel.textContent = '(' + toFa(visibleCount) + ')';
+      if (emptyNotice) emptyNotice.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', function () {
+        activeFilter = this.dataset.filter;
+        filterButtons.forEach(b => {
+          const on = b.dataset.filter === activeFilter;
+          b.className = on
+            ? 'rev-filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors bg-[#141518] text-white border-[#141518] cursor-pointer'
+            : 'rev-filter-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors bg-white text-[#3A3B42] border-[#E8E5DC] hover:border-[#141518] cursor-pointer';
+        });
+        applySortAndFilter();
+      });
+    });
+
+    if (sortSelect) {
+      sortSelect.addEventListener('change', function () {
+        activeSort = this.value;
+        applySortAndFilter();
+      });
+    }
+
+    // Initial chronological sort (dated newest first, undated Salpa after)
+    applySortAndFilter();
+  })();
 </script>

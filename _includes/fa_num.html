@@ -1,0 +1,11 @@
+{%- assign raw_str = include.val | append: "" -%}
+{%- if include.comma -%}
+  {%- assign num_len = raw_str | size -%}
+  {%- if num_len > 3 and num_len <= 6 -%}
+    {%- assign head_len = num_len | minus: 3 -%}
+    {%- assign head_part = raw_str | slice: 0, head_len -%}
+    {%- assign tail_part = raw_str | slice: head_len, 3 -%}
+    {%- assign raw_str = head_part | append: "," | append: tail_part -%}
+  {%- endif -%}
+{%- endif -%}
+{{- raw_str | replace: ".", "/" | replace: "0", "۰" | replace: "1", "۱" | replace: "2", "۲" | replace: "3", "۳" | replace: "4", "۴" | replace: "5", "۵" | replace: "6", "۶" | replace: "7", "۷" | replace: "8", "۸" | replace: "9", "۹" -}}

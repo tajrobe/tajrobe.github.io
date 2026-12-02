@@ -2,30 +2,46 @@
 layout: default
 ---
 <link rel="stylesheet" href="/assets/slimselect.min.css">
-<link rel="stylesheet" href="/assets/static/css/review-form.css">
 
-<div class="tj-review-page bg-[var(--paper)] text-[var(--ink)] font-['Vazirmatn',sans-serif] min-h-screen pb-16" dir="rtl">
+<div class="tj-review-page bg-[#F8F7F4] text-[#141518] min-h-screen pb-16" dir="rtl">
 
-  <header class="pt-16 px-6 pb-10 text-center border-b border-[var(--line)]">
-    <span class="block font-medium text-md tracking-[0.05em] text-[var(--muted)] mb-1">ثبت تجربه‌ی کاری برای</span>
-    <h1 id="hero-title" class="font-black text-[clamp(1.8rem,5vw,3rem)] leading-[1.25] m-0"></h1>
+  <header class="max-w-3xl mx-auto pt-8 sm:pt-10 px-4 sm:px-6 pb-6">
+    <div class="tj-hero-surface rounded-3xl bg-white border border-[#E8E5DC] px-6 py-8 sm:py-10 text-center">
+      <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#FBECE6] text-[#B83212] font-bold text-xs mb-3">ثبت تجربه‌ی کاری برای</span>
+      <h1 id="hero-title" class="font-black text-2xl sm:text-3xl text-[#141518] leading-snug m-0"></h1>
+    </div>
   </header>
 
-  <main class="max-w-[680px] mx-auto pt-10 px-6">
+  <main class="max-w-[680px] mx-auto px-4 sm:px-6">
 
-    <section class="bg-white border border-[var(--line)] border-t-4 border-t-[var(--accent)] rounded-[4px] p-8 max-[480px]:p-5" id="readme">
-      <p class="font-bold text-[1.1rem] mb-2">دوست گرامی سلام 👋</p>
-      <p class="text-[var(--muted)] mb-6">ممنونیم 🙏 که می‌خوای تجربه‌ات رو بنویسی، ولی قبلش این چند تا نکته رو مدّ نظر داشته باش:</p>
+    <!-- Company Picker (only shown when visiting /review directly without ?slug=) -->
+    <section id="company-picker" class="hidden bg-white border border-[#E8E5DC] rounded-2xl p-5 sm:p-6 mb-5">
+      <label for="company-picker-input" class="block font-bold text-sm text-[#141518] mb-2">ابتدا شرکت مورد نظر خود را انتخاب کنید</label>
+      <input id="company-picker-input" type="search" autocomplete="off"
+             placeholder="نام شرکت را تایپ کنید..."
+             class="w-full text-sm py-2.5 px-4 border border-[#E8E5DC] rounded-xl bg-[#F8F7F4] text-[#141518] placeholder:text-[#7C7D86] focus:outline-none focus:bg-white focus:border-[#E84722] focus:ring-4 focus:ring-[#E84722]/10 transition">
+      <div id="company-picker-results" class="mt-2 max-h-56 overflow-y-auto divide-y divide-[#F1EFEA] hidden border border-[#E8E5DC] rounded-xl bg-white"></div>
+      <p id="company-picker-hint" class="text-xs text-[#7C7D86] mt-2 mb-0">
+        شرکت مورد نظرتان در لیست نیست؟
+        <a href="{{ site.github }}issues/new?assignees=tajrobe&labels=%D8%AB%D8%A8%D8%AA+%D8%B4%D8%B1%DA%A9%D8%AA+%D8%AC%D8%AF%DB%8C%D8%AF&template=ADD_MISSING_COMPANY_TEMPLATE.md" target="_blank" rel="noopener noreferrer" class="text-[#E84722] font-bold hover:underline">اینجا درخواست ثبت شرکت جدید بدهید</a>.
+      </p>
+    </section>
 
-      <ul class="list-none mb-8 p-0 flex flex-col gap-4">
-        <li class="flex gap-[0.6rem] items-start leading-[1.7] text-[0.95rem]"><span class="shrink-0">👥</span> لطفاً اسم افراد حقیقی رو ننویس! مشکلاتی مهمه که به روال‌ها و رفتارهای حرفه‌ای مربوط می‌شه، اگه مسئله شخصی‌ای وجود داره، تخریب فردی راهش نیست.</li>
-        <li class="flex gap-[0.6rem] items-start leading-[1.7] text-[0.95rem]"><span class="shrink-0">🗯️</span> لازم نیست به تجربه‌ای جواب بدی؛ سیستم اینجا بر مبنای اینه که هر کس تجربه‌اش رو بنویسه، پرسش و پاسخ نداریم.</li>
-        <li class="flex gap-[0.6rem] items-start leading-[1.7] text-[0.95rem]"><span class="shrink-0">😠</span> اگه الان عصبانی هستی، احتمالاً حالا وقت خوبی برای نوشتن تجربه‌ات نیست؛ یه ذره صبر کن!</li>
-        <li class="flex gap-[0.6rem] items-start leading-[1.7] text-[0.95rem]"><span class="shrink-0">📜</span> تجربه‌ی کوتاه یکی دو خطی به درد کسی نمی‌خوره، لطفاً یه تجربه‌ی طولانی و درست و حسابی بنویس!</li>
-        <li class="flex gap-[0.6rem] items-start leading-[1.7] text-[0.95rem]"><span class="shrink-0">👔</span> نظر و تجربه‌ی شما، شاید برای سال‌ها اینجا یادگاری بمونه؛ پس چیزی بنویس که نشون دهنده‌ی رفتار حرفه‌ایت باشه.</li>
+    <section class="bg-white border border-[#E8E5DC] rounded-2xl p-6 sm:p-8" id="readme">
+      <p class="font-black text-lg text-[#141518] mb-1.5">دوست گرامی سلام 👋</p>
+      <p class="text-sm text-[#7C7D86] mb-6">ممنونیم 🙏 که می‌خوای تجربه‌ات رو بنویسی، ولی قبلش این چند تا نکته رو مدّ نظر داشته باش:</p>
+
+      <ul class="list-none mb-7 p-0 flex flex-col gap-3.5">
+        <li class="flex gap-2.5 items-start leading-[1.8] text-sm text-[#3A3B42] bg-[#F8F7F4] border border-[#E8E5DC] rounded-xl p-3.5"><span class="shrink-0">👥</span> لطفاً اسم افراد حقیقی رو ننویس! مشکلاتی مهمه که به روال‌ها و رفتارهای حرفه‌ای مربوط می‌شه، اگه مسئله شخصی‌ای وجود داره، تخریب فردی راهش نیست.</li>
+        <li class="flex gap-2.5 items-start leading-[1.8] text-sm text-[#3A3B42] bg-[#F8F7F4] border border-[#E8E5DC] rounded-xl p-3.5"><span class="shrink-0">🗯️</span> لازم نیست به تجربه‌ای جواب بدی؛ سیستم اینجا بر مبنای اینه که هر کس تجربه‌اش رو بنویسه، پرسش و پاسخ نداریم.</li>
+        <li class="flex gap-2.5 items-start leading-[1.8] text-sm text-[#3A3B42] bg-[#F8F7F4] border border-[#E8E5DC] rounded-xl p-3.5"><span class="shrink-0">😠</span> اگه الان عصبانی هستی، احتمالاً حالا وقت خوبی برای نوشتن تجربه‌ات نیست؛ یه ذره صبر کن!</li>
+        <li class="flex gap-2.5 items-start leading-[1.8] text-sm text-[#3A3B42] bg-[#F8F7F4] border border-[#E8E5DC] rounded-xl p-3.5"><span class="shrink-0">📜</span> تجربه‌ی کوتاه یکی دو خطی به درد کسی نمی‌خوره، لطفاً یه تجربه‌ی طولانی و درست و حسابی بنویس!</li>
+        <li class="flex gap-2.5 items-start leading-[1.8] text-sm text-[#3A3B42] bg-[#F8F7F4] border border-[#E8E5DC] rounded-xl p-3.5"><span class="shrink-0">👔</span> نظر و تجربه‌ی شما، شاید برای سال‌ها اینجا یادگاری بمونه؛ پس چیزی بنویس که نشون دهنده‌ی رفتار حرفه‌ایت باشه.</li>
       </ul>
 
-      <button type="button" class="review-form-submit-button inline-block w-full bg-[var(--accent)] text-white font-['Vazirmatn',sans-serif] font-bold text-base border-none rounded-[4px] py-[0.9rem] px-6 cursor-pointer transition-[transform,box-shadow] duration-150 ease-in-out hover:-translate-y-px hover:shadow-[0_4px_14px_rgba(240,73,35,0.35)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[var(--ink)] focus-visible:outline-offset-2 motion-reduce:transition-none"
+      <p id="picker-required-error" class="hidden text-xs font-bold text-[#E84722] mb-3 text-center">لطفاً ابتدا شرکت مورد نظر را از کادر بالا انتخاب کنید.</p>
+
+      <button type="button" class="review-form-submit-button inline-block w-full bg-[#E84722] hover:bg-[#C93A18] text-white font-bold text-base border-none rounded-xl py-3.5 px-6 cursor-pointer transition-colors"
         onclick="showReviewForm()">
         بزن بریم!
       </button>
@@ -34,25 +50,25 @@ layout: default
     <script src="/assets/slimselect.min.js"></script>
     <script src="https://js.hcaptcha.com/1/api.js?hl=fa" async defer></script>
 
-    <form id="review-form" class="bg-white border border-[var(--line)] rounded-[4px] p-8 mt-6 flex flex-col max-[480px]:p-5" method="POST" onsubmit="return checkForm(this);" action="{{ site.reviewActionUrl }}" style="display: none;">
+    <form id="review-form" class="bg-white border border-[#E8E5DC] rounded-2xl p-6 sm:p-8 flex flex-col" method="POST" onsubmit="return checkForm(this);" action="{{ site.reviewActionUrl }}" style="display: none;">
       <input name="options[slug]" id="slug" type="hidden">
       <input name="options[redirect]" id="redirect" type="hidden">
       <input name="fields[rate]" id="correctRate" type="hidden" value="3">
       <input name="fields[agent]" id="useragent" type="hidden">
 
-      <div class="py-6 border-b border-[var(--line)] first:pt-0">
-        <label class="block font-bold text-[0.95rem] mb-[0.6rem]">ایمیل <span class="font-normal text-[0.8rem] text-[var(--muted)]">(رمزگذاری می‌شود؛ اگر آدرس نادرست وارد کنید، بعداً امکان حذف/ویرایش این تجربه را ندارید.)</span></label>
-        <input class="review-form w-full font-['Vazirmatn',sans-serif] text-[0.95rem] py-[0.7rem] px-[0.9rem] border border-[var(--line)] rounded-[4px] bg-[var(--paper)] text-[var(--ink)] transition-colors duration-150 ease-in-out focus:outline-none focus:border-[var(--accent)]" type="email" required="required" name="fields[email]" placeholder="ایمیل شما">
+      <div class="py-5 border-b border-[#F1EFEA] first:pt-0">
+        <label class="block font-bold text-sm text-[#141518] mb-2">ایمیل <span class="font-normal text-xs text-[#7C7D86]">(رمزگذاری می‌شود؛ اگر آدرس نادرست وارد کنید، بعداً امکان حذف/ویرایش این تجربه را ندارید.)</span></label>
+        <input class="review-form w-full text-sm py-3 px-4 border border-[#E8E5DC] rounded-xl bg-[#F8F7F4] text-[#141518] placeholder:text-[#7C7D86] transition focus:outline-none focus:bg-white focus:border-[#E84722] focus:ring-4 focus:ring-[#E84722]/10" type="email" required="required" name="fields[email]" placeholder="ایمیل شما">
       </div>
 
-      <div class="py-6 border-b border-[var(--line)] first:pt-0">
-        <label class="block font-bold text-[0.95rem] mb-[0.6rem]">عنوان شغلی شما</label>
-        <input class="review-form w-full font-['Vazirmatn',sans-serif] text-[0.95rem] py-[0.7rem] px-[0.9rem] border border-[var(--line)] rounded-[4px] bg-[var(--paper)] text-[var(--ink)] transition-colors duration-150 ease-in-out focus:outline-none focus:border-[var(--accent)]" type="text" name="fields[job_name]" placeholder="عنوان شغلی شما (اختیاری)">
+      <div class="py-5 border-b border-[#F1EFEA]">
+        <label class="block font-bold text-sm text-[#141518] mb-2">عنوان شغلی شما</label>
+        <input class="review-form w-full text-sm py-3 px-4 border border-[#E8E5DC] rounded-xl bg-[#F8F7F4] text-[#141518] placeholder:text-[#7C7D86] transition focus:outline-none focus:bg-white focus:border-[#E84722] focus:ring-4 focus:ring-[#E84722]/10" type="text" name="fields[job_name]" placeholder="عنوان شغلی شما (اختیاری)">
       </div>
 
-      <div class="py-6 border-b border-[var(--line)] first:pt-0">
-        <label class="block font-bold text-[0.95rem] mb-[0.6rem]">نوع همکاری</label>
-        <select class="review-form w-full font-['Vazirmatn',sans-serif] text-[0.95rem] py-[0.7rem] px-[0.9rem] border border-[var(--line)] rounded-[4px] bg-[var(--paper)] text-[var(--ink)] transition-colors duration-150 ease-in-out focus:outline-none focus:border-[var(--accent)]" name="fields[state]">
+      <div class="py-5 border-b border-[#F1EFEA]">
+        <label class="block font-bold text-sm text-[#141518] mb-2">نوع همکاری</label>
+        <select class="review-form w-full text-sm py-3 px-4 border border-[#E8E5DC] rounded-xl bg-[#F8F7F4] text-[#141518] transition focus:outline-none focus:bg-white focus:border-[#E84722] focus:ring-4 focus:ring-[#E84722]/10" name="fields[state]">
           <option class="txt-right" selected>تمام وقت</option>
           <option class="txt-right">پاره وقت</option>
           <option class="txt-right">کارآموز</option>
@@ -63,15 +79,15 @@ layout: default
         </select>
       </div>
 
-      <div class="py-6 border-b border-[var(--line)] first:pt-0">
-        <label class="block font-bold text-[0.95rem] mb-[0.6rem]">شرح تجربه‌ی شما</label>
-        <textarea class="review-form w-full font-['Vazirmatn',sans-serif] text-[0.95rem] py-[0.7rem] px-[0.9rem] border border-[var(--line)] rounded-[4px] bg-[var(--paper)] text-[var(--ink)] transition-colors duration-150 ease-in-out focus:outline-none focus:border-[var(--accent)] resize-y min-h-[160px]" rows="10" required="required" name="fields[description]"
-          placeholder="تجربه‌ی خود را به صورت مشروح بنویسید." minlength="300"></textarea>
+      <div class="py-5 border-b border-[#F1EFEA]">
+        <label class="block font-bold text-sm text-[#141518] mb-2">شرح تجربه‌ی شما</label>
+        <textarea class="review-form w-full text-sm py-3 px-4 border border-[#E8E5DC] rounded-xl bg-[#F8F7F4] text-[#141518] placeholder:text-[#7C7D86] transition focus:outline-none focus:bg-white focus:border-[#E84722] focus:ring-4 focus:ring-[#E84722]/10 resize-y min-h-[160px]" rows="10" required="required" name="fields[description]"
+          placeholder="تجربه‌ی خود را به صورت مشروح بنویسید (حداقل ۳۰۰ کاراکتر)." minlength="300"></textarea>
       </div>
 
-      <div class="py-6 border-b border-[var(--line)] first:pt-0">
-        <label class="tj-label-pro block font-bold text-[0.95rem] mb-[0.6rem]">مزایای شرکت</label>
-        <select class="review-form w-full font-['Vazirmatn',sans-serif] text-[0.95rem] py-[0.7rem] px-[0.9rem] border border-[var(--line)] rounded-[4px] bg-[var(--paper)] text-[var(--ink)] transition-colors duration-150 ease-in-out focus:outline-none focus:border-[var(--accent)]" id="pros" name="fields[pros]" multiple>
+      <div class="py-5 border-b border-[#F1EFEA]">
+        <label class="tj-label-pro block font-bold text-sm text-[#141518] mb-2">مزایای شرکت</label>
+        <select class="review-form w-full text-sm py-3 px-4 border border-[#E8E5DC] rounded-xl bg-[#F8F7F4] text-[#141518] transition focus:outline-none focus:border-[#E84722]" id="pros" name="fields[pros]" multiple>
           <option class="txt-right">بیمه</option>
           <option class="txt-right">بیمه تکمیلی</option>
           <option class="txt-right">پرداخت حقوق به موقع</option>
@@ -102,9 +118,9 @@ layout: default
         </select>
       </div>
 
-      <div class="py-6 border-b border-[var(--line)] first:pt-0">
-        <label class="tj-label-con block font-bold text-[0.95rem] mb-[0.6rem]">معایب شرکت</label>
-        <select class="review-form w-full font-['Vazirmatn',sans-serif] text-[0.95rem] py-[0.7rem] px-[0.9rem] border border-[var(--line)] rounded-[4px] bg-[var(--paper)] text-[var(--ink)] transition-colors duration-150 ease-in-out focus:outline-none focus:border-[var(--accent)]" id="cons" name="fields[cons]" multiple>
+      <div class="py-5 border-b border-[#F1EFEA]">
+        <label class="tj-label-con block font-bold text-sm text-[#141518] mb-2">معایب شرکت</label>
+        <select class="review-form w-full text-sm py-3 px-4 border border-[#E8E5DC] rounded-xl bg-[#F8F7F4] text-[#141518] transition focus:outline-none focus:border-[#E84722]" id="cons" name="fields[cons]" multiple>
           <option class="txt-right">عدم توازن کار و زندگی</option>
           <option class="txt-right">بیمه نکردن</option>
           <option class="txt-right">نداشتن بیمه تکمیلی</option>
@@ -130,24 +146,23 @@ layout: default
         </select>
       </div>
 
-      <div class="py-6 border-b border-[var(--line)] first:pt-0 text-center">
-        <label class="block font-bold text-[0.95rem] mb-[0.6rem]">امتیاز کلی شما به شرکت <span class="font-normal text-[0.8rem] text-[var(--muted)]">(بین ۱ تا ۵)</span></label>
+      <div class="py-6 border-b border-[#F1EFEA] text-center">
+        <label class="block font-bold text-sm text-[#141518] mb-2">امتیاز کلی شما به شرکت <span class="font-normal text-xs text-[#7C7D86]">(بین ۱ تا ۵)</span></label>
         <div class="mb-3">
-          <span id="rateValue" class="font-['JetBrains_Mono',monospace] font-bold text-[2.75rem] text-[var(--accent)] leading-none">3</span>
+          <span id="rateValue" class="font-black text-4xl text-[#E84722] leading-none">۳</span>
         </div>
-        <input class="tj-range appearance-none w-full h-[10px] rounded-[6px] bg-[linear-gradient(to_left,var(--accent)_0%,var(--accent)_var(--tj-range-pct,50%),var(--line)_var(--tj-range-pct,50%),var(--line)_100%)] cursor-pointer" type="range" value="30" min="10" max="50"
-          oninput="document.getElementById('rateValue').innerHTML=(this.value)/10; document.getElementById('correctRate').value=(this.value)/10; this.style.setProperty('--tj-range-pct', ((this.value-this.min)/(this.max-this.min)*100)+'%')"
-          min="10">
+        <input class="tj-range appearance-none w-full h-2.5 rounded-full bg-[linear-gradient(to_left,var(--accent)_0%,var(--accent)_var(--tj-range-pct,50%),var(--star-empty)_var(--tj-range-pct,50%),var(--star-empty)_100%)] cursor-pointer" type="range" value="30" min="10" max="50"
+          oninput="var v=(this.value)/10; document.getElementById('correctRate').value=v; document.getElementById('rateValue').textContent=String(v).replace('.', '/').replace(/\d/g, function(d){return '۰۱۲۳۴۵۶۷۸۹'[d];}); this.style.setProperty('--tj-range-pct', ((this.value-this.min)/(this.max-this.min)*100)+'%')">
       </div>
 
       <div class="flex justify-center py-6">
         <div class="h-captcha" data-sitekey="cc287a6e-714f-48b7-83af-1f72b2c47c28"></div>
       </div>
 
-      <input class="review-form review-form-submit-button mt-2 inline-block w-full bg-[var(--accent)] text-white font-['Vazirmatn',sans-serif] font-bold text-base border-none rounded-[4px] py-[0.9rem] px-6 cursor-pointer transition-[transform,box-shadow] duration-150 ease-in-out hover:-translate-y-px hover:shadow-[0_4px_14px_rgba(240,73,35,0.35)] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[var(--ink)] focus-visible:outline-offset-2 motion-reduce:transition-none" type="submit" name="submitButton" value="ارسال">
+      <input class="review-form review-form-submit-button mt-1 inline-block w-full bg-[#E84722] hover:bg-[#C93A18] text-white font-bold text-base border-none rounded-xl py-3.5 px-6 cursor-pointer transition-colors disabled:opacity-60" type="submit" name="submitButton" value="ارسال">
 
-      <p class="text-center text-[0.8rem] text-[var(--muted)] mt-5">⚠️ چنانچه در ارسال فرم مشکل دارید، مستقیما تجربه‌ی خود را در
-        <a class="text-[var(--accent)] font-bold" href="{{ site.github }}issues/new?assignees=tajrobe&labels=%D8%AB%D8%A8%D8%AA+%D8%AA%D8%AC%D8%B1%D8%A8%D9%87%E2%80%8C%DB%8C+%DA%A9%D8%A7%D8%B1%DB%8C&template=ADD_REVIEW_TEMPLATE.md">
+      <p class="text-center text-xs text-[#7C7D86] mt-5 mb-0">⚠️ چنانچه در ارسال فرم مشکل دارید، مستقیماً تجربه‌ی خود را در
+        <a class="text-[#E84722] font-bold hover:underline" href="{{ site.github }}issues/new?assignees=tajrobe&labels=%D8%AB%D8%A8%D8%AA+%D8%AA%D8%AC%D8%B1%D8%A8%D9%87%E2%80%8C%DB%8C+%DA%A9%D8%A7%D8%B1%DB%8C&template=ADD_REVIEW_TEMPLATE.md">
           issue گیت‌هاب</a> وارد کنید.
       </p>
     </form>
@@ -157,15 +172,111 @@ layout: default
 
 <script>
     let url = new URL(window.location.href), occurrence = 0;
+    const slugParam = url.searchParams.get("slug");
     const nameParam = url.searchParams.get("name");
-    fetch('https://api.github.com/repos/tajrobe/tajrobe.github.io/commits?per_page=50').then(res => res.json()).then(trees => { trees.forEach(function (t) { if (nameParam && decodeURIComponent(nameParam) == t.commit.message.split("/")[1]) occurrence++; }); if (occurrence > 2) window.location.replace("https://github.com/tajrobe/tajrobe.github.io/issues/new?assignees=tajrobe&labels=%D8%AB%D8%A8%D8%AA+%D8%AA%D8%AC%D8%B1%D8%A8%D9%87%E2%80%8C%DB%8C+%DA%A9%D8%A7%D8%B1%DB%8C&projects=&template=ADD_REVIEW_TEMPLATE.md"); });
-    if (nameParam) document.querySelector('#hero-title').append(nameParam.replaceAll("-", " "));
-    document.querySelector("#slug").value = url.searchParams.get("slug");
+
+    function checkSpamRateLimit(targetName) {
+        if (!targetName) return;
+        occurrence = 0;
+        try {
+            fetch('https://api.github.com/repos/tajrobe/tajrobe.github.io/commits?per_page=50')
+                .then(res => res.ok ? res.json() : null)
+                .then(trees => {
+                    if (!Array.isArray(trees)) return;
+                    trees.forEach(function (t) {
+                        if (t && t.commit && t.commit.message && decodeURIComponent(targetName) == t.commit.message.split("/")[1]) occurrence++;
+                    });
+                    if (occurrence > 2) {
+                        window.location.replace("https://github.com/tajrobe/tajrobe.github.io/issues/new?assignees=tajrobe&labels=%D8%AB%D8%A8%D8%AA+%D8%AA%D8%AC%D8%B1%D8%A8%D9%87%E2%80%8C%DB%8C+%DA%A9%D8%A7%D8%B1%DB%8C&projects=&template=ADD_REVIEW_TEMPLATE.md");
+                    }
+                })
+                .catch(() => {});
+        } catch (e) {}
+    }
+
+    if (nameParam) {
+        document.querySelector('#hero-title').textContent = nameParam.replaceAll("-", " ");
+    } else if (!slugParam) {
+        document.querySelector('#hero-title').textContent = "انتخاب شرکت";
+    }
+
+    document.querySelector("#slug").value = slugParam || "";
     document.querySelector("#redirect").value = "{{ site.url }}/" + (nameParam || "") + "?sendReview=true";
     document.querySelector("#useragent").value = navigator.userAgent;
 
+    if (nameParam) checkSpamRateLimit(nameParam);
+
+    // Company picker fallback when visiting /review directly without ?slug=
+    if (!slugParam) {
+        const pickerEl = document.getElementById('company-picker');
+        const pickerInput = document.getElementById('company-picker-input');
+        const pickerResults = document.getElementById('company-picker-results');
+        let allCompanies = [];
+
+        if (pickerEl && pickerInput && pickerResults) {
+            pickerEl.classList.remove('hidden');
+            fetch('{{ "/assets/search.json" | relative_url }}')
+                .then(r => r.json())
+                .then(data => { allCompanies = Array.isArray(data) ? data : []; })
+                .catch(() => {});
+
+            pickerInput.addEventListener('input', function () {
+                const q = this.value.trim().toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+                if (!q) {
+                    pickerResults.classList.add('hidden');
+                    pickerResults.innerHTML = '';
+                    return;
+                }
+                const matches = allCompanies.filter(c =>
+                    String(c.title || '').toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').includes(q) ||
+                    String(c.title_en || '').toLowerCase().includes(q)
+                ).slice(0, 12);
+
+                pickerResults.classList.remove('hidden');
+                if (matches.length === 0) {
+                    pickerResults.innerHTML = '<div class="p-3 text-xs text-[#7C7D86]">شرکتی با این نام پیدا نشد.</div>';
+                    return;
+                }
+                pickerResults.innerHTML = '';
+                matches.forEach(c => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'w-full text-right px-4 py-2.5 text-sm hover:bg-[#FBECE6] transition-colors flex items-center justify-between gap-2 cursor-pointer';
+                    const titleSpan = document.createElement('span');
+                    titleSpan.className = 'font-bold text-[#141518]';
+                    titleSpan.textContent = c.title;
+                    const subSpan = document.createElement('span');
+                    subSpan.className = 'text-xs text-[#7C7D86] shrink-0';
+                    subSpan.textContent = c.industry || c.city || '';
+                    btn.appendChild(titleSpan);
+                    btn.appendChild(subSpan);
+                    btn.addEventListener('click', function () {
+                        const urlSlug = decodeURIComponent(c.url || '').replaceAll('/', '');
+                        document.querySelector('#slug').value = c.company_slug || '';
+                        document.querySelector('#redirect').value = "{{ site.url }}/" + encodeURIComponent(urlSlug) + "?sendReview=true";
+                        document.querySelector('#hero-title').textContent = c.title;
+                        pickerInput.value = c.title;
+                        pickerResults.classList.add('hidden');
+                        document.getElementById('picker-required-error').classList.add('hidden');
+                        checkSpamRateLimit(urlSlug);
+                    });
+                    pickerResults.appendChild(btn);
+                });
+            });
+        }
+    }
+
     let prosSlim, consSlim;
     function showReviewForm() {
+        if (!document.querySelector("#slug").value) {
+            const err = document.getElementById('picker-required-error');
+            if (err) err.classList.remove('hidden');
+            const pickerInput = document.getElementById('company-picker-input');
+            if (pickerInput) pickerInput.focus();
+            return;
+        }
+        const pickerEl = document.getElementById('company-picker');
+        if (pickerEl) pickerEl.classList.add('hidden');
         document.getElementById('readme').style.display = 'none';
         document.getElementById('review-form').style.display = 'block';
         // SlimSelect needs the <select> to actually have layout (width/height)

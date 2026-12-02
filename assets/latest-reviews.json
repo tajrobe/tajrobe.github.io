@@ -1,0 +1,42 @@
+---
+layout: null
+sitemap: false
+---
+
+{%- capture raw_entries -%}
+{%- for post in site.posts -%}
+  {%- assign post_idx = forloop.index0 -%}
+  {%- assign comments = site.data.review[post.company_slug] -%}
+  {%- if comments -%}
+    {%- for comment in comments -%}
+      {%- assign d_str = comment[1].date | append: "" | slice: 0, 10 -%}
+      {%- assign d_num = d_str | plus: 0 -%}
+      {%- if d_num >= 1700000000 -%}{{ d_num }}|{{ post_idx }}|{{ comment[1].rate }}@@{%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{%- assign sorted_entries = raw_entries | split: "@@" | sort | reverse -%}
+{%- assign valid_count = 0 -%}
+[
+{%- for item in sorted_entries -%}
+  {%- if item != '' and valid_count < 15 -%}
+    {%- assign parts = item | split: "|" -%}
+    {%- assign ts = parts[0] | plus: 0 -%}
+    {%- assign p_idx = parts[1] | plus: 0 -%}
+    {%- assign r_val = parts[2] | strip -%}
+    {%- assign p = site.posts[p_idx] -%}
+    {%- if p -%}
+      {%- if valid_count > 0 %},{% endif %}
+  {
+    "title": {{ p.title | jsonify }},
+    "company_slug": {{ p.company_slug | jsonify }},
+    "url": {{ site.baseurl | append: p.url | jsonify }},
+    "date": {{ ts }},
+    "rate": {% if r_val != '' and r_val != nil %}{{ r_val }}{% else %}null{% endif %}
+  }
+      {%- assign valid_count = valid_count | plus: 1 -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor %}
+]
