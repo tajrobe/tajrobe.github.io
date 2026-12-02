@@ -2,191 +2,657 @@
 layout: default
 ---
 
-<div class="max-w-7xl mx-auto px-6 pt-8 pb-16" dir="rtl">
+{%- assign total_companies = site.posts | size -%}
+{%- assign total_reviews = 0 -%}
+{%- assign total_rate_sum = 0.0 -%}
+{%- assign total_rated_count = 0 -%}
+{%- for post in site.posts -%}
+  {%- assign p_comments = site.data.review[post.company_slug] -%}
+  {%- if p_comments -%}
+    {%- assign p_count = p_comments | size -%}
+    {%- assign total_reviews = total_reviews | plus: p_count -%}
+    {%- for comment in p_comments -%}
+      {%- assign c_rate = comment[1].rate -%}
+      {%- if c_rate != '' and c_rate != nil -%}
+        {%- assign total_rate_sum = total_rate_sum | plus: c_rate -%}
+        {%- assign total_rated_count = total_rated_count | plus: 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if total_rated_count > 0 -%}
+  {%- assign platform_avg = total_rate_sum | times: 1.0 | divided_by: total_rated_count | round: 1 -%}
+{%- else -%}
+  {%- assign platform_avg = 0 -%}
+{%- endif -%}
 
-  <style>
-    .badge-0 { background:#EAF3DE; color:#3B6D11; }
-    .badge-1 { background:#E6F1FB; color:#185FA5; }
-    .badge-2 { background:#FCEBEB; color:#791F1F; }
-    .badge-3 { background:#EEEDFE; color:#3C3489; }
-    .badge-4 { background:#FAEEDA; color:#854F0B; }
-  </style>
+<!-- Full-Bleed Static Editorial Hero Band -->
+<section class="w-full border-b border-[#E8E5DC] tj-hero-band relative overflow-hidden" dir="rtl">
+  <div class="tj-hero-dots absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+  <div class="w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-10 md:py-12 text-center relative z-10">
+    <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#FBECE6] text-[#B83212] text-xs font-bold mb-4">
+      پلتفرم تجربه‌های شغلی
+    </span>
 
+    <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-[#141518] leading-snug mb-3">
+      اشتراک گذاری
+      <span class="relative inline-block text-[#E84722] pb-1">
+        تجربه‌ی کاری
+        <svg class="absolute left-0 right-0 -bottom-1.5 w-full h-3 pointer-events-none" viewBox="0 0 220 14" fill="none" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M3 10.5C52 3.5 148 2 217 8.5" stroke="#E84722" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+          <path d="M18 12C76 7 156 6.5 204 10.5" stroke="#E84722" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+        </svg>
+      </span>
+      با همه!
+    </h1>
 
-<div class="py-10 mb-2 text-center">
-    <p class="text-xs font-medium tracking-wide mb-3" style="color:#F04923">پلتفرم تجربه‌های شغلی</p>
-  
-    <p class="text-3xl font-bold mb-1.5">
-      اشتراک گذاری <span style="color:#F04923">تجربه‌ی کاری</span> با همه!
+    <p class="text-sm sm:text-base text-[#5A5B64] max-w-xl mx-auto m-0">
+      صادقانه، ناشناس و بدون واسطه
     </p>
-    <p class="text-sm text-gray-500 mb-6">صادقانه، ناشناس و بدون واسطه</p>
-  
-    <form class="flex items-center gap-2 max-w-md mx-auto">
-      <div class="relative flex-1">
-        <input id="search-input" type="search" autocomplete="off"
-               placeholder="نام شرکت مورد نظر را جستجو کن"
-               class="w-full bg-gray-100 rounded-full py-3 pr-4 pl-11 text-sm text-gray-700 placeholder:text-gray-400 text-right focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#F04923]/20 transition-colors">
-      </div>
-      <button type="submit" aria-label="جستجو"
-              class="shrink-0 w-11 h-11 rounded-full bg-neutral-900 text-white flex items-center justify-center hover:bg-neutral-800 transition-colors">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+    <form id="hero-search-form" class="max-w-2xl mx-auto mt-7 border border-[#DDD9CE] focus-within:border-[#E84722] focus-within:ring-4 focus-within:ring-[#E84722]/10 rounded-2xl p-1.5 bg-[#FAFAF8] focus-within:bg-white shadow-sm flex items-center gap-2 transition">
+      <div class="relative flex-1 min-w-0 flex items-center pr-3">
+        <svg class="w-4 h-4 text-[#7C7D86] shrink-0 ml-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
         </svg>
+        <input id="search-input" type="search" autocomplete="off"
+               placeholder="نام شرکت مورد نظر را جستجو کن..."
+               aria-label="نام شرکت مورد نظر را جستجو کن"
+               class="w-full bg-transparent py-2.5 text-sm text-[#141518] placeholder:text-[#7C7D86] text-right focus:outline-none">
+      </div>
+      <button type="submit"
+              class="shrink-0 bg-[#E84722] hover:bg-[#C93A18] text-white rounded-xl px-5 py-2.5 text-sm font-bold transition-colors cursor-pointer">
+        جستجو
       </button>
     </form>
+
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs sm:text-sm text-[#3A3B42]">
+      <span><strong class="font-bold text-[#141518]">{% include fa_num.html val=total_companies comma=true %}</strong> صفحه‌ی شرکت</span>
+      <span class="text-[#DDDAD1]" aria-hidden="true">·</span>
+      <span><strong class="font-bold text-[#141518]">{% include fa_num.html val=total_reviews comma=true %}</strong> تجربه‌ی ثبت‌شده</span>
+      <span class="text-[#DDDAD1]" aria-hidden="true">·</span>
+      <span><strong class="font-bold text-[#141518]">{% include fa_num.html val=platform_avg %}</strong> میانگین امتیاز</span>
+    </div>
   </div>
+</section>
 
-  <div class="flex flex-col md:flex-row gap-8">
+<!-- Full-Width Main Content Area -->
+<div class="w-full max-w-[1440px] mx-auto px-6 lg:px-10 pt-8 pb-8" dir="rtl">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start">
 
-    <section class="md:w-2/3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <!-- Primary Column (Right Side in RTL): Company Directory -->
+    <section id="companies-section" class="lg:col-span-9">
 
-      <div id="default-posts" class="contents">
-        <!--<a href="{{ site.baseurl }}/submit-review"
-           class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-4 flex flex-col items-center justify-center text-center gap-1.5 hover:border-gray-400 transition min-h-[110px]">
-          <i class="ti ti-plus text-[20px] text-[#185FA5]"></i>
-          <p class="text-sm text-[#185FA5] font-medium m-0">ثبت تجربه جدید</p>
-        </a>-->
+      <!-- Toolbar Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-lg sm:text-xl font-black text-[#141518] m-0">شرکت‌ها و تجربه‌ها</h2>
+          <span id="companies-count-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#F2F0EA] text-[#3A3B42] text-xs font-bold">
+            {% include fa_num.html val=total_companies comma=true %}
+          </span>
+        </div>
 
-        {%- assign n = paginator.posts | size -%}
-        {%- assign posts = paginator.posts | sample: n -%}
-        {% for post in posts %}
-        {%- assign badge_class = forloop.index0 | modulo: 5 | prepend: "badge-" -%}
-        <a href="{{ site.baseurl }}{{ post.url }}" class="bg-white border border-gray-200 rounded-xl p-4 block">
-          <div class="flex items-center gap-2.5 mb-2">
-            <div class="w-9 h-9 rounded-lg flex items-center justify-center text-xs font-medium shrink-0 {{ badge_class }}">
-              {{ post.company_slug | slice: 0, 2 }}
-            </div>
-            <div>
-              <p class="font-semibold text-md m-0">{{ post.title }}</p>
-              <p class="text-sm text-gray-400 m-0">{{ post.city }}</p>
-            </div>
-          </div>
-          {% if post.rate %}
-          <div class="flex items-center gap-1 text-xs text-gray-500">
-            <i class="ti ti-star text-[14px] text-amber-500"></i>
-            <span>{{ post.rate }} از {{ post.review_count | default: 1 }} تجربه</span>
-          </div>
-          {% endif %}
-        </a>
-        {% endfor %}
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="city-select" class="sr-only">فیلتر شهر</label>
+          <select id="city-select" class="bg-white border border-[#E8E5DC] hover:border-[#D0CBC0] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-medium text-[#141518] focus:outline-none focus:border-[#E84722] cursor-pointer transition-colors">
+            <option value="all" selected>همه شهرها</option>
+            <option value="تهران">تهران</option>
+            <option value="اصفهان">اصفهان</option>
+            <option value="مشهد">مشهد</option>
+            <option value="شیراز">شیراز</option>
+            <option value="تبریز">تبریز</option>
+            <option value="کرج">کرج</option>
+          </select>
+
+          <label for="sort-select" class="sr-only">مرتب‌سازی</label>
+          <select id="sort-select" class="bg-white border border-[#E8E5DC] hover:border-[#D0CBC0] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-medium text-[#141518] focus:outline-none focus:border-[#E84722] cursor-pointer transition-colors">
+            <option value="most_reviewed" selected>بیشترین تجربه</option>
+            <option value="highest_rated">بالاترین امتیاز</option>
+            <option value="lowest_rated">پایین‌ترین امتیاز</option>
+            <option value="alphabetical">حروف الفبا</option>
+          </select>
+        </div>
       </div>
 
-      <div id="search-results" class="contents"></div>
+      <!-- Industry Filter Pills -->
+      <div id="industry-pills" class="flex flex-wrap items-center gap-2 mt-4 mb-5" role="tablist" aria-label="فیلتر بر اساس صنعت">
+        <button type="button" data-industry="all" aria-pressed="true"
+                class="industry-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium border transition-colors bg-[#141518] text-white border-[#141518] cursor-pointer">
+          همه
+        </button>
+        <button type="button" data-industry="tech" aria-pressed="false"
+                class="industry-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium border transition-colors bg-white text-[#3A3B42] border-[#E8E5DC] hover:border-[#141518] cursor-pointer">
+          فناوری اطلاعات
+        </button>
+        <button type="button" data-industry="industry" aria-pressed="false"
+                class="industry-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium border transition-colors bg-white text-[#3A3B42] border-[#E8E5DC] hover:border-[#141518] cursor-pointer">
+          صنعت و تولید
+        </button>
+        <button type="button" data-industry="finance" aria-pressed="false"
+                class="industry-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium border transition-colors bg-white text-[#3A3B42] border-[#E8E5DC] hover:border-[#141518] cursor-pointer">
+          مالی و بانکی
+        </button>
+        <button type="button" data-industry="telecom" aria-pressed="false"
+                class="industry-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium border transition-colors bg-white text-[#3A3B42] border-[#E8E5DC] hover:border-[#141518] cursor-pointer">
+          مخابرات
+        </button>
+        <button type="button" data-industry="education" aria-pressed="false"
+                class="industry-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium border transition-colors bg-white text-[#3A3B42] border-[#E8E5DC] hover:border-[#141518] cursor-pointer">
+          آموزش
+        </button>
+        <button type="button" data-industry="retail" aria-pressed="false"
+                class="industry-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium border transition-colors bg-white text-[#3A3B42] border-[#E8E5DC] hover:border-[#141518] cursor-pointer">
+          فروشگاهی و خدمات
+        </button>
+      </div>
 
+      <!-- 3-Column Rich Company Cards Grid on Desktop -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div id="default-posts" class="contents">
+          {% for post in paginator.posts %}
+            {%- assign p_comments = site.data.review[post.company_slug] -%}
+            {%- assign p_count = p_comments | size -%}
+            {%- assign p_sum = 0.0 -%}
+            {%- assign p_rated = 0 -%}
+            {%- if p_comments -%}
+              {%- for comment in p_comments -%}
+                {%- assign c_rate = comment[1].rate -%}
+                {%- if c_rate != '' and c_rate != nil -%}
+                  {%- assign p_sum = p_sum | plus: c_rate -%}
+                  {%- assign p_rated = p_rated | plus: 1 -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+            {%- assign p_avg = nil -%}
+            {%- if p_rated > 0 -%}
+              {%- assign p_avg = p_sum | times: 1.0 | divided_by: p_rated | round: 1 -%}
+            {%- endif -%}
+            {%- assign p_ind = post.industry | default: "" | strip -%}
+            {%- assign p_city = post.city | default: "" | strip -%}
+            <a href="{{ site.baseurl }}{{ post.url }}"
+               class="bg-white border border-[#E8E5DC] hover:border-[#D0CBC0] hover:shadow-md transition-all rounded-2xl p-5 flex flex-col justify-between group">
+              <div class="flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-[#F2F0EA] text-[#141518] flex items-center justify-center font-bold text-lg shrink-0">
+                  {% include monogram.html title=post.title %}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h3 class="font-bold text-[15px] text-[#141518] group-hover:text-[#E84722] transition-colors truncate m-0">{{ post.title }}</h3>
+                  {% if p_ind != "" %}
+                    <p class="text-xs text-[#7C7D86] truncate mt-1 mb-0">{{ p_ind }}</p>
+                  {% endif %}
+                  {% if p_city != "" %}
+                    <p class="text-[11px] text-[#7C7D86] flex items-center gap-1 mt-1 mb-0 truncate">
+                      <svg class="w-3 h-3 shrink-0 text-[#7C7D86]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                      <span class="truncate">{{ p_city | split: "," | first | split: "،" | first | strip }}</span>
+                    </p>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="border-t border-[#F1EFEA] pt-3.5 mt-4 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  {% if p_avg %}
+                    <span class="font-bold text-sm text-[#141518]">{% include fa_num.html val=p_avg %}</span>
+                    {% include stars.html rate=p_avg size=14 %}
+                  {% else %}
+                    <span class="text-xs text-[#7C7D86]">بدون امتیاز</span>
+                  {% endif %}
+                </div>
+                <span class="bg-[#F2F0EA] text-[#3A3B42] rounded-lg px-2.5 py-1 text-xs font-medium shrink-0">
+                  {% include fa_num.html val=p_count comma=true %} تجربه
+                </span>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+
+        <div id="search-results" class="contents"></div>
+      </div>
+
+      <!-- Static Jekyll Pagination (SEO / No-JS & /page/:num/) -->
+      {% if paginator.previous_page or paginator.next_page %}
+      <nav id="pagination" aria-label="صفحه‌بندی" class="flex items-center justify-center gap-3 mt-8 text-sm">
+        {% if paginator.previous_page %}
+          <a href="{{ paginator.previous_page_path | prepend: site.baseurl }}" class="bg-white border border-[#E8E5DC] hover:border-[#D0CBC0] text-[#141518] font-medium px-4 py-2 rounded-xl transition-colors">قبلی</a>
+        {% endif %}
+        <span class="text-xs text-[#7C7D86] px-2">
+          صفحه {% include fa_num.html val=paginator.page %} از {% include fa_num.html val=paginator.total_pages %}
+        </span>
+        {% if paginator.next_page %}
+          <a href="{{ paginator.next_page_path | prepend: site.baseurl }}" class="bg-white border border-[#E8E5DC] hover:border-[#D0CBC0] text-[#141518] font-medium px-4 py-2 rounded-xl transition-colors">بعدی</a>
+        {% endif %}
+      </nav>
+      {% endif %}
+
+      <!-- Dynamic Client-Side Pagination -->
+      <nav id="dynamic-pagination" aria-label="صفحه‌بندی نتایج" class="hidden flex items-center justify-center gap-3 mt-8 text-sm"></nav>
     </section>
 
-    <aside class="md:w-1/3">
-      <div class="border border-gray-200 rounded-xl p-4">
-        <h2 class="font-medium mb-3 text-sm">آخرین تجربه‌ها</h2>
-        <ul id="latest-review-body" class="divide-y text-sm"></ul>
+    <!-- Sidebar Column (Left Side in RTL, Sticky on Desktop) -->
+    <aside class="lg:col-span-3 lg:sticky lg:top-20 self-start">
+      <!-- Card 1: Latest Reviews -->
+      <div class="bg-white rounded-2xl border border-[#E8E5DC] p-5">
+        <h2 class="font-black text-base text-[#141518] mb-3 m-0">آخرین تجربه‌ها</h2>
+        <ul id="latest-review-body" class="divide-y divide-[#F1EFEA] text-sm m-0 p-0 list-none">
+          <li class="py-3 text-xs text-[#7C7D86]">در حال بارگذاری آخرین تجربه‌ها...</li>
+        </ul>
+      </div>
+
+      <!-- Card 2: Dark Charcoal Contribution Card -->
+      <div class="bg-[#141518] text-white rounded-2xl p-6 mt-5">
+        <h3 class="font-black text-base m-0">تجربه‌ی تو به نفر بعدی کمک می‌کند</h3>
+        <p class="text-[#B5B6BC] text-sm leading-relaxed mt-2 mb-0">
+          ناشناس بنویس. برای ویرایش یا حذف در آینده، فقط ایمیلت لازم است.
+        </p>
+        <a href="{{ site.baseurl }}/review"
+           class="bg-white hover:bg-[#F2F0EA] text-[#141518] font-bold rounded-xl px-4 py-2.5 text-sm mt-5 inline-flex items-center gap-2 transition-colors">
+          <span>نوشتن تجربه</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+        </a>
       </div>
     </aside>
 
   </div>
-
-  {% if paginator.previous_page or paginator.next_page %}
-  <div id="pagination" class="flex justify-center gap-4 mt-8 text-sm">
-    {% if paginator.previous_page %}<a href="{{ paginator.previous_page_path | prepend: site.baseurl }}" class="text-[#185FA5]">قبلی</a>{% endif %}
-    {% if paginator.next_page %}<a href="{{ paginator.next_page_path | prepend: site.baseurl }}" class="text-[#185FA5]">بعدی</a>{% endif %}
-  </div>
-  {% endif %}
 </div>
 
 <script>
-    let latestReviews = "";
-    fetch('https://api.github.com/repos/tajrobe/tajrobe.github.io/commits?per_page=20').then(res => res.json()).then(trees => {
-        for (let tree of trees)
-            if (tree.commit.message.includes("/") && !tree.commit.message.includes("/patch"))
-            latestReviews += "<li class='py-2'><a href='/" + encodeURI(tree.commit.message.split("/")[1]) + "' target='_blank' class='text-[#185FA5] hover:underline'>تجربه‌ی کاری جدید در شرکت " + tree.commit.message.split("/")[1].replaceAll("-", " ") + "</a><span class='text-gray-400 text-xs block'>" + timeAgo(tree.commit.committer.date) + "</span></li>";
-        document.getElementById("latest-review-body").insertAdjacentHTML('beforeend', latestReviews);
-    });
-</script>
+  (function () {
+    const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    const PAGE_SIZE = 24;
+    const IS_STATIC_PAGINATED_PAGE = {{ paginator.page | default: 1 }} > 1;
 
-<script>
-    // Inline search: fetches the same search.json the dedicated /search
-    // page uses, and swaps the results into this page's own grid instead
-    // of navigating away.
-    let searchPages = [];
-    fetch('{{ "/assets/search.json" | relative_url }}')
-      .then(res => res.json())
-      .then(data => { searchPages = data; });
-
-    function findMatches(term) {
-        const regex = new RegExp(term, 'gi');
-        return searchPages.filter(item => item.title.match(regex) || item.title_en.match(regex));
+    function toPersianDigits(input) {
+      return String(input).replace(/\d/g, d => FA_DIGITS[d]);
     }
 
-    function renderSearch() {
-        const term = this.value.trim();
-        const defaultPosts = document.getElementById('default-posts');
-        const searchResults = document.getElementById('search-results');
-        const pagination = document.getElementById('pagination');
-
-        if (!term) {
-            defaultPosts.classList.remove('hidden');
-            defaultPosts.classList.add('contents');
-            searchResults.innerHTML = '';
-            if (pagination) pagination.classList.remove('hidden');
-            return;
-        }
-
-        defaultPosts.classList.add('hidden');
-        defaultPosts.classList.remove('contents');
-        if (pagination) pagination.classList.add('hidden');
-
-        const matches = findMatches(term);
-
-        if (matches.length === 0) {
-            searchResults.innerHTML = `
-              <div class="col-span-full text-center py-10">
-                <p class="text-sm text-gray-500 mb-1">شرکت «${term}» یافت نشد</p>
-                <p class="text-sm">می‌خواهید <a class="text-[#185FA5] hover:underline" href="{{ site.github }}issues/new?assignees=tajrobe&labels=%D8%AB%D8%A8%D8%AA+%D8%B4%D8%B1%DA%A9%D8%AA+%D8%AC%D8%AF%DB%8C%D8%AF&template=ADD_MISSING_COMPANY_TEMPLATE.md" target="_blank">«${term}» را به لیست شرکت‌ها اضافه کنید؟</a></p>
-              </div>`;
-            return;
-        }
-
-        searchResults.innerHTML = matches.map((item, i) => {
-            const badgeClass = 'badge-' + (i % 5);
-            const initials = (item.title_en || item.title || '').slice(0, 2);
-            return `
-              <a href="${item.url}" class="bg-white border border-gray-200 rounded-xl p-4 block">
-                <div class="flex items-center gap-2.5 mb-2">
-                  <div class="w-9 h-9 rounded-lg flex items-center justify-center text-xs font-medium shrink-0 ${badgeClass}">${initials}</div>
-                  <div>
-                    <p class="font-semibold text-md m-0">${item.title}</p>
-                    <p class="text-sm text-gray-400 m-0">${item.city || ''}</p>
-                  </div>
-                </div>
-              </a>`;
-        }).join('');
+    function formatPersianInt(n) {
+      return toPersianDigits(Number(n || 0).toLocaleString('en-US'));
     }
 
-    function timeAgo(date) {
-      const diff = new Date(date).getTime() - Date.now();
+    function formatPersianRate(rate) {
+      if (rate === null || rate === undefined || isNaN(Number(rate))) return '';
+      const rounded = Math.round(Number(rate) * 10) / 10;
+      const str = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+      return toPersianDigits(str.replace('.', '/'));
+    }
 
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getMonogram(title) {
+      const cleaned = String(title || '').trim().replace(/^[^\u0600-\u06FFa-zA-Z0-9]+/, '');
+      return cleaned ? cleaned.slice(0, 1) : 'ت';
+    }
+
+    function formatCityLabel(rawCity) {
+      const raw = String(rawCity || '').trim();
+      if (!raw) return '';
+      const parts = raw.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+      if (parts.length === 0) return '';
+      if (parts.length >= 2 && parts[0] === parts[1]) return parts[0];
+      if (parts[0] === 'فارس' && parts[1] === 'شیراز') return 'شیراز';
+      if (parts[0] === 'خراسان رضوی' && parts[1] === 'مشهد') return 'مشهد';
+      return parts[0];
+    }
+
+    function normalizeFa(text) {
+      return String(text || '')
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/\u200c/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function matchesIndustry(industryText, filterKey) {
+      if (filterKey === 'all') return true;
+      const norm = normalizeFa(industryText);
+      if (!norm) return false;
+      const keywords = {
+        tech: ['فناوری اطلاعات', 'کامپیوتر', 'اینترنت', 'نرم افزار', 'وب', 'بازی رایانه', 'هوش مصنوعی', 'تجارت الکترونیک'],
+        industry: ['تولید', 'صنایع', 'صنعت', 'خودرو', 'نفت', 'گاز', 'پتروشیمی', 'معماری', 'عمران', 'فلز', 'فولاد', 'معدن', 'دارو', 'شیمیایی', 'نیرو', 'کشاورزی'],
+        finance: ['مالی', 'بانک', 'بیمه', 'سرمایه', 'بورس', 'اعتباری', 'پرداخت', 'صرافی'],
+        telecom: ['مخابرات', 'ارتباطات', 'تلکام', 'اپراتور'],
+        education: ['آموزش', 'مدارس', 'مدرسه', 'دانشگاه', 'پژوهش'],
+        retail: ['فروشگاه', 'خرده فروشی', 'عمده فروشی', 'خدمات درمانی', 'پزشکی', 'سلامت', 'تبلیغات', 'بازاریابی', 'گردشگری', 'هتل', 'حمل و نقل', 'لاجستیک', 'رسانه', 'انتشارات', 'کالای مصرفی', 'خوراکی', 'املاک', 'وکالت', 'حقوقی', 'منابع انسانی']
+      };
+      return (keywords[filterKey] || []).some(kw => norm.includes(kw));
+    }
+
+    function matchesCity(cityText, selectedCity) {
+      if (selectedCity === 'all') return true;
+      const norm = normalizeFa(cityText);
+      if (!norm) return false;
+      if (selectedCity === 'کرج') return norm.includes('کرج') || norm.includes('البرز');
+      if (selectedCity === 'تبریز') return norm.includes('تبریز') || norm.includes('آذربایجان شرقی');
+      return norm.includes(normalizeFa(selectedCity));
+    }
+
+    const STAR_SVG = '<svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>';
+
+    const PIN_SVG = '<svg class="w-3 h-3 shrink-0 text-[#7C7D86]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>';
+
+    function renderStarsHtml(rate) {
+      const val = (rate === null || rate === undefined || isNaN(Number(rate))) ? 0 : Number(rate);
+      const pct = Math.max(0, Math.min(100, Math.round(val * 200) / 10));
+      const fiveStars = STAR_SVG.repeat(5);
+      return `<span class="tj-stars" aria-label="امتیاز ${formatPersianRate(val) || '۰'} از ۵"><span class="tj-stars-base">${fiveStars}</span><span class="tj-stars-fill" style="width:${pct}%"><span class="tj-stars-inner">${fiveStars}</span></span></span>`;
+    }
+
+    function timeAgo(dateInput) {
+      const ts = typeof dateInput === 'number' ? dateInput * 1000 : new Date(dateInput).getTime();
+      const diff = ts - Date.now();
       const units = [
-        { unit: "year", ms: 1000 * 60 * 60 * 24 * 365 },
-        { unit: "month", ms: 1000 * 60 * 60 * 24 * 30 },
-        { unit: "week", ms: 1000 * 60 * 60 * 24 * 7 },
-        { unit: "day", ms: 1000 * 60 * 60 * 24 },
-        { unit: "hour", ms: 1000 * 60 * 60 },
-        { unit: "minute", ms: 1000 * 60 },
-        { unit: "second", ms: 1000 },
+        { unit: 'year', ms: 1000 * 60 * 60 * 24 * 365 },
+        { unit: 'month', ms: 1000 * 60 * 60 * 24 * 30 },
+        { unit: 'week', ms: 1000 * 60 * 60 * 24 * 7 },
+        { unit: 'day', ms: 1000 * 60 * 60 * 24 },
+        { unit: 'hour', ms: 1000 * 60 * 60 },
+        { unit: 'minute', ms: 1000 * 60 },
+        { unit: 'second', ms: 1000 }
       ];
-
       for (const { unit, ms } of units) {
-        if (Math.abs(diff) >= ms || unit === "second") {
-          return new Intl.RelativeTimeFormat("fa", {
-            numeric: "auto",
-          }).format(Math.round(diff / ms), unit);
+        if (Math.abs(diff) >= ms || unit === 'second') {
+          try {
+            return new Intl.RelativeTimeFormat('fa', { numeric: 'auto' }).format(Math.round(diff / ms), unit);
+          } catch (e) {
+            return toPersianDigits(Math.abs(Math.round(diff / ms))) + ' پیش';
+          }
         }
+      }
+      return '';
+    }
+
+    // Sidebar Latest Reviews
+    const latestListEl = document.getElementById('latest-review-body');
+
+    function renderLatestReviews(items) {
+      if (!latestListEl) return;
+      if (!items || items.length === 0) {
+        latestListEl.innerHTML = '<li class="py-3 text-xs text-[#7C7D86]">تجربه‌ای یافت نشد.</li>';
+        return;
+      }
+      latestListEl.innerHTML = items.slice(0, 7).map(item => {
+        const rateStr = item.rate !== null && item.rate !== undefined ? formatPersianRate(item.rate) : '';
+        const badgeHtml = rateStr
+          ? `<span class="shrink-0 bg-[#FBECE6] text-[#B83212] rounded-lg px-2 py-0.5 text-xs font-bold inline-flex items-center gap-1"><svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>${rateStr}</span>`
+          : `<span class="shrink-0 bg-[#F2F0EA] text-[#7C7D86] rounded-lg px-2 py-0.5 text-xs font-medium">تجربه</span>`;
+        return `
+          <li class="py-3 first:pt-1 last:pb-1">
+            <a href="${escapeHtml(item.url)}" class="flex items-center justify-between gap-3 group">
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-[#141518] group-hover:text-[#E84722] transition-colors truncate m-0">${escapeHtml(item.title)}</p>
+                <span class="text-xs text-[#7C7D86] block mt-0.5">${escapeHtml(timeAgo(item.date))}</span>
+              </div>
+              ${badgeHtml}
+            </a>
+          </li>`;
+      }).join('');
+    }
+
+    // Directory State
+    let searchPages = [];
+    let currentIndustry = 'all';
+    let currentCity = 'all';
+    let currentSort = 'most_reviewed';
+    let currentQuery = '';
+    let currentPage = 1;
+    let hasUserInteracted = false;
+
+    const searchInput = document.getElementById('search-input');
+    const citySelect = document.getElementById('city-select');
+    const sortSelect = document.getElementById('sort-select');
+    const industryPills = document.querySelectorAll('.industry-pill');
+    const countBadgeEl = document.getElementById('companies-count-badge');
+    const defaultPostsEl = document.getElementById('default-posts');
+    const searchResultsEl = document.getElementById('search-results');
+    const staticPaginationEl = document.getElementById('pagination');
+    const dynamicPaginationEl = document.getElementById('dynamic-pagination');
+
+    function updatePillStyles() {
+      industryPills.forEach(btn => {
+        const isActive = btn.dataset.industry === currentIndustry;
+        btn.setAttribute('aria-pressed', String(isActive));
+        if (isActive) {
+          btn.className = 'industry-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium border transition-colors bg-[#141518] text-white border-[#141518] cursor-pointer';
+        } else {
+          btn.className = 'industry-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium border transition-colors bg-white text-[#3A3B42] border-[#E8E5DC] hover:border-[#141518] cursor-pointer';
+        }
+      });
+    }
+
+    function renderCompanyCard(item) {
+      const monogram = escapeHtml(getMonogram(item.title));
+      const industry = escapeHtml(item.industry || '');
+      const city = escapeHtml(formatCityLabel(item.city));
+      const hasRate = item.rate !== null && item.rate !== undefined && !isNaN(Number(item.rate));
+      const rateHtml = hasRate
+        ? `<span class="font-bold text-sm text-[#141518]">${formatPersianRate(item.rate)}</span>${renderStarsHtml(item.rate)}`
+        : `<span class="text-xs text-[#7C7D86]">بدون امتیاز</span>`;
+
+      return `
+        <a href="${escapeHtml(item.url)}" class="bg-white border border-[#E8E5DC] hover:border-[#D0CBC0] hover:shadow-md transition-all rounded-2xl p-5 flex flex-col justify-between group">
+          <div class="flex items-start gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-[#F2F0EA] text-[#141518] flex items-center justify-center font-bold text-lg shrink-0">${monogram}</div>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-bold text-[15px] text-[#141518] group-hover:text-[#E84722] transition-colors truncate m-0">${escapeHtml(item.title)}</h3>
+              ${industry ? `<p class="text-xs text-[#7C7D86] truncate mt-1 mb-0">${industry}</p>` : ''}
+              ${city ? `<p class="text-[11px] text-[#7C7D86] flex items-center gap-1 mt-1 mb-0 truncate">${PIN_SVG}<span class="truncate">${city}</span></p>` : ''}
+            </div>
+          </div>
+          <div class="border-t border-[#F1EFEA] pt-3.5 mt-4 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">${rateHtml}</div>
+            <span class="bg-[#F2F0EA] text-[#3A3B42] rounded-lg px-2.5 py-1 text-xs font-medium shrink-0">${formatPersianInt(item.review_count)} تجربه</span>
+          </div>
+        </a>`;
+    }
+
+    function sortCompanies(list, mode) {
+      const copy = list.slice();
+      if (mode === 'most_reviewed') {
+        copy.sort((a, b) => (b.review_count - a.review_count) || ((b.rate || 0) - (a.rate || 0)));
+      } else if (mode === 'highest_rated') {
+        copy.sort((a, b) => {
+          const ar = a.rate === null ? -1 : a.rate;
+          const br = b.rate === null ? -1 : b.rate;
+          return (br - ar) || (b.review_count - a.review_count);
+        });
+      } else if (mode === 'lowest_rated') {
+        copy.sort((a, b) => {
+          const ar = a.rate === null ? 999 : a.rate;
+          const br = b.rate === null ? 999 : b.rate;
+          return (ar - br) || (b.review_count - a.review_count);
+        });
+      } else if (mode === 'alphabetical') {
+        copy.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'fa'));
+      }
+      return copy;
+    }
+
+    function renderDynamicCompanies() {
+      if (!searchPages.length) return;
+      if (IS_STATIC_PAGINATED_PAGE && !hasUserInteracted) return;
+
+      const normTerm = normalizeFa(currentQuery);
+      const filtered = searchPages.filter(item => {
+        if (!matchesIndustry(item.industry, currentIndustry)) return false;
+        if (!matchesCity(item.city, currentCity)) return false;
+        if (!normTerm) return true;
+        return normalizeFa(item.title).includes(normTerm) || normalizeFa(item.title_en).includes(normTerm);
+      });
+
+      const sorted = sortCompanies(filtered, currentSort);
+
+      if (countBadgeEl) {
+        countBadgeEl.textContent = formatPersianInt(sorted.length);
+      }
+
+      defaultPostsEl.classList.add('hidden');
+      defaultPostsEl.classList.remove('contents');
+      if (staticPaginationEl) staticPaginationEl.classList.add('hidden');
+
+      if (sorted.length === 0) {
+        dynamicPaginationEl.classList.add('hidden');
+        dynamicPaginationEl.innerHTML = '';
+        const termDisplay = escapeHtml(currentQuery.trim());
+        searchResultsEl.innerHTML = `
+          <div class="col-span-full bg-white border border-[#E8E5DC] rounded-2xl text-center py-12 px-6">
+            ${termDisplay
+              ? `<p class="text-base font-bold text-[#141518] mb-2">شرکت «${termDisplay}» یافت نشد</p>
+                 <p class="text-sm text-[#3A3B42] mb-5">می‌خواهید «${termDisplay}» را به لیست شرکت‌های تجربه‌های کاری اضافه کنید؟</p>`
+              : `<p class="text-base font-bold text-[#141518] mb-2">شرکتی با این فیلتر یافت نشد</p>
+                 <p class="text-sm text-[#3A3B42] mb-5">می‌توانید فیلترها را تغییر دهید یا شرکت مورد نظرتان را ثبت کنید.</p>`}
+            <a class="inline-flex items-center gap-2 bg-[#E84722] hover:bg-[#C93A18] text-white font-bold text-sm px-5 py-2.5 rounded-xl transition-colors"
+               href="{{ site.github }}issues/new?assignees=tajrobe&labels=%D8%AB%D8%A8%D8%AA+%D8%B4%D8%B1%DA%A9%D8%AA+%D8%AC%D8%AF%DB%8C%D8%AF&template=ADD_MISSING_COMPANY_TEMPLATE.md"
+               target="_blank" rel="noopener noreferrer">
+              درخواست افزودن شرکت جدید
+            </a>
+          </div>`;
+        return;
+      }
+
+      const totalPages = Math.ceil(sorted.length / PAGE_SIZE);
+      if (currentPage > totalPages) currentPage = 1;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = sorted.slice(start, start + PAGE_SIZE);
+
+      searchResultsEl.innerHTML = pageItems.map(renderCompanyCard).join('');
+
+      if (totalPages > 1) {
+        dynamicPaginationEl.classList.remove('hidden');
+        dynamicPaginationEl.innerHTML = `
+          <button type="button" id="dyn-prev" ${currentPage <= 1 ? 'disabled' : ''}
+                  class="bg-white border border-[#E8E5DC] hover:border-[#D0CBC0] disabled:opacity-40 disabled:cursor-not-allowed text-[#141518] font-medium px-4 py-2 rounded-xl transition-colors cursor-pointer">قبلی</button>
+          <span class="text-xs text-[#7C7D86] px-2">صفحه ${toPersianDigits(currentPage)} از ${toPersianDigits(totalPages)}</span>
+          <button type="button" id="dyn-next" ${currentPage >= totalPages ? 'disabled' : ''}
+                  class="bg-white border border-[#E8E5DC] hover:border-[#D0CBC0] disabled:opacity-40 disabled:cursor-not-allowed text-[#141518] font-medium px-4 py-2 rounded-xl transition-colors cursor-pointer">بعدی</button>`;
+
+        document.getElementById('dyn-prev').addEventListener('click', () => {
+          if (currentPage > 1) {
+            currentPage--;
+            renderDynamicCompanies();
+            document.getElementById('companies-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+        document.getElementById('dyn-next').addEventListener('click', () => {
+          if (currentPage < totalPages) {
+            currentPage++;
+            renderDynamicCompanies();
+            document.getElementById('companies-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      } else {
+        dynamicPaginationEl.classList.add('hidden');
+        dynamicPaginationEl.innerHTML = '';
       }
     }
 
-    const searchInput = document.getElementById('search-input');
-    searchInput.addEventListener('input', renderSearch);
-    searchInput.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter') event.preventDefault();
+    // Load search.json + latest-reviews.json in parallel
+    Promise.all([
+      fetch('{{ "/assets/search.json" | relative_url }}').then(r => r.json()).catch(() => []),
+      fetch('{{ "/assets/latest-reviews.json" | relative_url }}').then(r => r.json()).catch(() => [])
+    ]).then(([companies, latest]) => {
+      searchPages = Array.isArray(companies) ? companies : [];
+      renderDynamicCompanies();
+
+      const latestItems = Array.isArray(latest) ? latest.slice() : [];
+      if (latestItems.length > 0) {
+        renderLatestReviews(latestItems);
+      }
+
+      // Rate-limit-safe GitHub API check for ultra-recent commits after last Pages build
+      try {
+        fetch('https://api.github.com/repos/tajrobe/tajrobe.github.io/commits?per_page=15')
+          .then(res => res.ok ? res.json() : null)
+          .then(trees => {
+            if (!Array.isArray(trees)) return;
+            const newestStaticTs = latestItems.length ? latestItems[0].date * 1000 : 0;
+            const byUrl = new Map(searchPages.map(c => [decodeURIComponent(c.url).replace(/\//g, ''), c]));
+            const fresh = [];
+            for (const tree of trees) {
+              const msg = tree && tree.commit && tree.commit.message ? tree.commit.message : '';
+              if (!msg.includes('/') || msg.includes('/patch')) continue;
+              const commitTs = new Date(tree.commit.committer.date).getTime();
+              if (commitTs <= newestStaticTs + 120000) continue;
+              const urlSlug = decodeURIComponent(msg.split('/')[1] || '').trim();
+              const match = byUrl.get(urlSlug);
+              fresh.push({
+                title: match ? match.title : urlSlug.replaceAll('-', ' '),
+                url: match ? match.url : '/' + encodeURI(urlSlug) + '/',
+                date: Math.floor(commitTs / 1000),
+                rate: match ? match.rate : null
+              });
+            }
+            if (fresh.length > 0) {
+              renderLatestReviews([...fresh, ...latestItems]);
+            } else if (latestItems.length === 0) {
+              renderLatestReviews([]);
+            }
+          })
+          .catch(() => {
+            if (latestItems.length === 0) renderLatestReviews([]);
+          });
+      } catch (e) {
+        if (latestItems.length === 0) renderLatestReviews([]);
+      }
     });
-    document.querySelector('form').addEventListener('submit', e => e.preventDefault());
+
+    // Event Listeners
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        hasUserInteracted = true;
+        currentQuery = this.value;
+        currentPage = 1;
+        renderDynamicCompanies();
+      });
+    }
+
+    document.getElementById('hero-search-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      hasUserInteracted = true;
+      currentQuery = searchInput ? searchInput.value : '';
+      currentPage = 1;
+      renderDynamicCompanies();
+      document.getElementById('companies-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    if (citySelect) {
+      citySelect.addEventListener('change', function () {
+        hasUserInteracted = true;
+        currentCity = this.value;
+        currentPage = 1;
+        renderDynamicCompanies();
+      });
+    }
+
+    if (sortSelect) {
+      sortSelect.addEventListener('change', function () {
+        hasUserInteracted = true;
+        currentSort = this.value;
+        currentPage = 1;
+        renderDynamicCompanies();
+      });
+    }
+
+    industryPills.forEach(btn => {
+      btn.addEventListener('click', function () {
+        hasUserInteracted = true;
+        currentIndustry = this.dataset.industry;
+        currentPage = 1;
+        updatePillStyles();
+        renderDynamicCompanies();
+      });
+    });
+  })();
 </script>

@@ -1,0 +1,225 @@
+/* Tajrobe Unified Editorial Design System
+   Warm Paper (#F8F7F4) + Burnt Orange (#E84722) + Deep Charcoal (#141518) */
+
+:root {
+  --paper: #F8F7F4;
+  --card: #FFFFFF;
+  --border: #E8E5DC;
+  --border-hover: #D0CBC0;
+  --surface-subtle: #F2F0EA;
+  --accent: #E84722;
+  --accent-hover: #C93A18;
+  --accent-tint: #FBECE6;
+  --accent-ink: #B83212;
+  --ink: #141518;
+  --body: #3A3B42;
+  --muted: #7C7D86;
+  --star-empty: #DDDAD1;
+  --pro-bg: #ECF7F0;
+  --pro-border: #D1EAD9;
+  --pro-ink: #1D683C;
+  --con-bg: #FBECE6;
+  --con-border: #F4CFC5;
+  --con-ink: #B83212;
+}
+
+html {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main.tj-main {
+  flex: 1 0 auto;
+}
+
+/* Full-bleed static hero radial glow + subtle dot-grid texture */
+.tj-hero-band {
+  background-color: #FDFCFA;
+  background-image: radial-gradient(ellipse 65% 70% at 50% 0%, rgba(232, 71, 34, 0.09), transparent 70%);
+}
+
+.tj-hero-dots {
+  background-image: radial-gradient(#D5D0C3 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.35;
+}
+
+/* Static subtle editorial radial top tint for inner page headers */
+.tj-hero-surface {
+  background-color: var(--card);
+  background-image: radial-gradient(75% 65% at 50% 0%, rgba(251, 236, 230, 0.85) 0%, rgba(255, 255, 255, 0) 75%);
+}
+
+/* Crisp Inline SVG Star Rating (RTL right-to-left fractional fill) */
+.tj-stars {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  direction: rtl;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.tj-stars-base,
+.tj-stars-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tj-stars-base svg {
+  color: var(--star-empty);
+  flex-shrink: 0;
+}
+
+.tj-stars-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.tj-stars-inner {
+  width: max-content;
+}
+
+.tj-stars-inner svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Legacy source badge */
+.tj-ribbon-badge {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-subtle);
+  color: var(--body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+}
+
+/* Hide scrollbars on horizontal pill rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Review Form Custom Range Slider & SlimSelect Overrides */
+.tj-review-page .tj-label-pro::before {
+  content: "+ ";
+  color: var(--pro-ink);
+  font-weight: 900;
+}
+
+.tj-review-page .tj-label-con::before {
+  content: "− ";
+  color: var(--accent);
+  font-weight: 900;
+}
+
+.tj-review-page .tj-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(20, 21, 24, 0.22);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.tj-review-page .tj-range::-webkit-slider-thumb:hover {
+  background: var(--accent-hover);
+  transform: scale(1.06);
+}
+
+.tj-review-page .tj-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(20, 21, 24, 0.22);
+  cursor: pointer;
+}
+
+.tj-review-page .ss-main {
+  border: 1px solid var(--border) !important;
+  border-radius: 0.75rem !important;
+  background-color: var(--paper) !important;
+  padding: 0.45rem 0.7rem !important;
+  min-height: 46px !important;
+  font-family: 'Vazirmatn', sans-serif !important;
+  color: var(--ink) !important;
+}
+
+.tj-review-page .ss-main:focus,
+.tj-review-page .ss-main.ss-open-below,
+.tj-review-page .ss-main.ss-open-above {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(232, 71, 34, 0.12) !important;
+}
+
+.tj-review-page .ss-main .ss-values .ss-value {
+  background: var(--accent-tint) !important;
+  color: var(--accent-ink) !important;
+  border-radius: 9999px !important;
+  padding: 0.2rem 0.65rem !important;
+  font-weight: 500 !important;
+}
+
+.tj-review-page .ss-main .ss-values .ss-value .ss-value-text {
+  color: var(--accent-ink) !important;
+  font-size: 0.8rem !important;
+}
+
+.tj-review-page .ss-main .ss-values .ss-value .ss-value-delete {
+  border-left: none !important;
+  color: var(--accent-ink) !important;
+}
+
+.tj-review-page .ss-content {
+  border: 1px solid var(--border) !important;
+  border-radius: 0.75rem !important;
+  box-shadow: 0 10px 25px rgba(20, 21, 24, 0.08) !important;
+  overflow: hidden !important;
+}
+
+.tj-review-page .ss-content .ss-search input {
+  border-radius: 0.5rem !important;
+  border-color: var(--border) !important;
+  font-family: 'Vazirmatn', sans-serif !important;
+}
+
+.tj-review-page .ss-content .ss-list .ss-option {
+  font-family: 'Vazirmatn', sans-serif !important;
+  padding: 0.5rem 0.75rem !important;
+}
+
+.tj-review-page .ss-content .ss-list .ss-option.ss-highlighted,
+.tj-review-page .ss-content .ss-list .ss-option:hover {
+  background: var(--accent) !important;
+  color: #ffffff !important;
+}

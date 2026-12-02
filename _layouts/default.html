@@ -2,52 +2,82 @@
 <html lang="fa" dir="rtl">
   <head>
     <script src="{{ site.baseurl }}/assets/tailwindcss.com-3.4.17.js"></script>
-    <link
-      href="{{ site.baseurl }}/assets/vazirmatn-v16.css" rel="stylesheet"/>
+    <link href="{{ site.baseurl }}/assets/vazirmatn-v16.css" rel="stylesheet" />
     <title>
-      {% if page.title %}{{ site.name }} در {{ page.title }}{% else %}{{
-      site.name }}{% endif %}
+      {% if page.title %}{{ site.name }} در {{ page.title }}{% else %}{{ site.name }}{% endif %}
     </title>
     {%- include meta.html -%}
-    <link rel="icon" href="{{ site.baseurl }}/images/favicon.png" />
-    <link rel="stylesheet" type="text/css" href="{{ site.baseurl }}/assets/style.css" />
+    <link rel="stylesheet" href="{{ site.baseurl }}/assets/static/css/theme.css" />
     <link rel="alternate" type="application/rss+xml" title="{{ site.name }}" href="{{ site.baseurl }}/feed.xml" />
     {%- seo -%}
   </head>
 
-  <body class="site" style="font-family: 'Vazirmatn', sans-serif">
-    <header class="flex items-center justify-between px-6 py-4 w-full mx-auto">
-     <div class="max-w-7xl mx-auto w-full flex flex-col md:flex-row items-center justify-between gap-4">
-		<a href="/" class="flex items-center gap-2">
-			<img src="/assets/apple-touch-icon.png" alt="Logo" class="hero__logo" style="height: 50px" />
-			<h1 class="text-lg font-bold">تجربه‌های کاری</h1>
-		  </a>
-		  <nav class="flex md:gap-6 sm:gap-1 text-sm items-center">
-        <a href="/donate" class="hover:text-[#F04923]">حمایت از پروژه</a>
-			  <a href="/browser-extension" class="hover:text-[#F04923]">افزونه کروم</a>
-			  <a href="/about" class="hover:text-[#F04923]">درباره ما</a>
-		  </nav>
-	 </div>
+  <body class="bg-[#F8F7F4] text-[#141518] antialiased" style="font-family: 'Vazirmatn', system-ui, sans-serif">
+    <header class="w-full sticky top-0 z-40 bg-[#F8F7F4]/90 backdrop-blur-md border-b border-[#E8E5DC]">
+      <div class="w-full max-w-[1440px] mx-auto px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
+        <a href="{{ site.baseurl }}/" class="flex items-center gap-2.5 group shrink-0">
+          <img src="{{ site.baseurl }}/assets/apple-touch-icon.png" alt="تجربه‌های کاری" class="w-9 h-9 rounded-xl object-cover shadow-sm" />
+          <span class="text-base sm:text-lg font-black text-[#141518] tracking-tight group-hover:text-[#E84722] transition-colors">تجربه‌های کاری</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 text-sm" aria-label="منوی اصلی">
+          <a href="{{ site.baseurl }}/donate" class="transition-colors {% if page.url contains '/donate' %}text-[#E84722] font-bold{% else %}text-[#3A3B42] hover:text-[#E84722] font-medium{% endif %}">حمایت از پروژه</a>
+          <a href="{{ site.baseurl }}/browser-extension" class="transition-colors {% if page.url contains '/browser-extension' %}text-[#E84722] font-bold{% else %}text-[#3A3B42] hover:text-[#E84722] font-medium{% endif %}">افزونه‌ی کروم</a>
+          <a href="{{ site.baseurl }}/about" class="transition-colors {% if page.url contains '/about' %}text-[#E84722] font-bold{% else %}text-[#3A3B42] hover:text-[#E84722] font-medium{% endif %}">درباره ما</a>
+          <a href="{{ site.baseurl }}/review" class="bg-[#E84722] hover:bg-[#C93A18] text-white rounded-xl px-4 py-2 text-sm font-bold transition-colors shadow-sm">ثبت تجربه</a>
+        </nav>
+
+        <div class="flex md:hidden items-center gap-2">
+          <a href="{{ site.baseurl }}/review" class="bg-[#E84722] hover:bg-[#C93A18] text-white rounded-xl px-3.5 py-1.5 font-bold text-xs transition-colors">ثبت تجربه</a>
+          <button id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="باز کردن منو" class="w-9 h-9 rounded-xl border border-[#E8E5DC] bg-white text-[#141518] flex items-center justify-center hover:border-[#D0CBC0] transition-colors">
+            <svg id="mobile-menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            <svg id="mobile-menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="hidden md:hidden border-t border-[#E8E5DC] bg-white px-6 py-3">
+        <nav class="flex flex-col gap-1 text-sm" aria-label="منوی موبایل">
+          <a href="{{ site.baseurl }}/donate" class="px-3 py-2.5 rounded-xl transition-colors {% if page.url contains '/donate' %}bg-[#FBECE6] text-[#B83212] font-bold{% else %}text-[#3A3B42] hover:bg-[#F8F7F4] font-medium{% endif %}">حمایت از پروژه</a>
+          <a href="{{ site.baseurl }}/browser-extension" class="px-3 py-2.5 rounded-xl transition-colors {% if page.url contains '/browser-extension' %}bg-[#FBECE6] text-[#B83212] font-bold{% else %}text-[#3A3B42] hover:bg-[#F8F7F4] font-medium{% endif %}">افزونه‌ی کروم</a>
+          <a href="{{ site.baseurl }}/about" class="px-3 py-2.5 rounded-xl transition-colors {% if page.url contains '/about' %}bg-[#FBECE6] text-[#B83212] font-bold{% else %}text-[#3A3B42] hover:bg-[#F8F7F4] font-medium{% endif %}">درباره ما</a>
+        </nav>
+      </div>
     </header>
-    {{ content }}
-    <footer class="footer">
-      <div class="container">
-        <div class="social">
-          <a class="social-link" target="_blank" rel="noopener noreferrer" href="{{ site.github }}" >
-            <svg class="social-icon" viewBox="0 0 20 20" width="20px" height="20px" >
-              <path d="M7.999,0.431c-4.285,0-7.76,3.474-7.76,7.761 c0,3.428,2.223,6.337,5.307,7.363c0.388,0.071,0.53-0.168,0.53-0.374c0-0.184-0.007-0.672-0.01-1.32 c-2.159,0.469-2.614-1.04-2.614-1.04c-0.353-0.896-0.862-1.135-0.862-1.135c-0.705-0.481,0.053-0.472,0.053-0.472 c0.779,0.055,1.189,0.8,1.189,0.8c0.692,1.186,1.816,0.843,2.258,0.645c0.071-0.502,0.271-0.843,0.493-1.037 C4.86,11.425,3.049,10.76,3.049,7.786c0-0.847,0.302-1.54,0.799-2.082C3.768,5.507,3.501,4.718,3.924,3.65 c0,0,0.652-0.209,2.134,0.796C6.677,4.273,7.34,4.187,8,4.184c0.659,0.003,1.323,0.089,1.943,0.261 c1.482-1.004,2.132-0.796,2.132-0.796c0.423,1.068,0.157,1.857,0.077,2.054c0.497,0.542,0.798,1.235,0.798,2.082 c0,2.981-1.814,3.637-3.543,3.829c0.279,0.24,0.527,0.713,0.527,1.437c0,1.037-0.01,1.874-0.01,2.129 c0,0.208,0.14,0.449,0.534,0.373c3.081-1.028,5.302-3.935,5.302-7.362C15.76,3.906,12.285,0.431,7.999,0.431z"
-              ></path>
-            </svg>
-          </a>
-          <a class="social-link" target="_blank" rel="noopener noreferrer" href="https://twitter.com/Tajrobe_" >
-            <svg class="social-icon" viewBox="0 0 20 20" width="20px" height="20px">
-              <path d="M15.969,3.058c-0.586,0.26-1.217,0.436-1.878,0.515c0.675-0.405,1.194-1.045,1.438-1.809c-0.632,0.375-1.332,0.647-2.076,0.793c-0.596-0.636-1.446-1.033-2.387-1.033c-1.806,0-3.27,1.464-3.27,3.27 c0,0.256,0.029,0.506,0.085,0.745C5.163,5.404,2.753,4.102,1.14,2.124C0.859,2.607,0.698,3.168,0.698,3.767 c0,1.134,0.577,2.135,1.455,2.722C1.616,6.472,1.112,6.325,0.671,6.08c0,0.014,0,0.027,0,0.041c0,1.584,1.127,2.906,2.623,3.206 C3.02,9.402,2.731,9.442,2.433,9.442c-0.211,0-0.416-0.021-0.615-0.059c0.416,1.299,1.624,2.245,3.055,2.271 c-1.119,0.877-2.529,1.4-4.061,1.4c-0.264,0-0.524-0.015-0.78-0.046c1.447,0.928,3.166,1.469,5.013,1.469 c6.015,0,9.304-4.983,9.304-9.304c0-0.142-0.003-0.283-0.009-0.423C14.976,4.29,15.531,3.714,15.969,3.058z"
-              ></path>
-            </svg>
-          </a>
+
+    <main class="tj-main">
+      {{ content }}
+    </main>
+
+    <footer class="w-full border-t border-[#E8E5DC] mt-16 py-8 bg-[#F8F7F4]">
+      <div class="w-full max-w-[1440px] mx-auto px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#7C7D86]">
+        <p class="m-0">همه‌ی داده‌ها به‌صورت متن‌باز در گیت ذخیره می‌شود.</p>
+        <div class="flex items-center gap-5">
+          <a href="{{ site.github }}" target="_blank" rel="noopener noreferrer" class="hover:text-[#141518] transition-colors font-medium">گیت‌هاب</a>
+          <a href="https://twitter.com/Tajrobe_" target="_blank" rel="noopener noreferrer" class="hover:text-[#141518] transition-colors font-medium">توییتر</a>
         </div>
       </div>
     </footer>
-    {%- include analytics.html -%}        
+
+    <script>
+      (function () {
+        var btn = document.getElementById('mobile-menu-toggle');
+        var menu = document.getElementById('mobile-menu');
+        var iconOpen = document.getElementById('mobile-menu-icon-open');
+        var iconClose = document.getElementById('mobile-menu-icon-close');
+        if (!btn || !menu) return;
+        btn.addEventListener('click', function () {
+          var isHidden = menu.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', String(!isHidden));
+          if (iconOpen) iconOpen.classList.toggle('hidden', !isHidden);
+          if (iconClose) iconClose.classList.toggle('hidden', isHidden);
+        });
+      })();
+    </script>
+    {%- include analytics.html -%}
   </body>
 </html>
