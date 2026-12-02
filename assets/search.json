@@ -3,39 +3,32 @@ layout: null
 sitemap: false
 ---
 
-{%- capture json -%}
 [
-  {%- assign collections = site.collections | where_exp: 'collection', 'collection.output != false' -%}
-  {%- for collection in collections -%}
-    {%- assign docs = collection.docs | where_exp: 'doc', 'doc.sitemap != false' -%}
-    {%- for doc in docs -%}
-      {%- assign comments = site.data.review[doc.company_slug] -%}
-      {%- assign review_count = comments | size -%}
-      {%- assign total_rate = 0.0 -%}
-      {%- assign rated_count = 0 -%}
-      {%- if comments -%}
-        {%- for comment in comments -%}
-          {%- assign c_rate = comment[1].rate -%}
-          {%- if c_rate != '' and c_rate != nil -%}
-            {%- assign total_rate = total_rate | plus: c_rate -%}
-            {%- assign rated_count = rated_count | plus: 1 -%}
-          {%- endif -%}
-        {%- endfor -%}
-      {%- endif -%}
-      {
-        "title": {{ doc.title | jsonify }},
-        "title_en": {{ doc.company_slug | default: "" | replace: "-", " " | jsonify }},
-        "company_slug": {{ doc.company_slug | default: "" | jsonify }},
-        "city": {{ doc.city | default: "" | markdownify | strip_html | replace: "\n", "" | strip | jsonify }},
-        "industry": {{ doc.industry | default: "" | strip | jsonify }},
-        "size": {{ doc.size | default: "" | strip | jsonify }},
-        "url": {{ site.baseurl | append: doc.url | jsonify }},
-        "rate": {% if rated_count > 0 %}{{ total_rate | times: 1.0 | divided_by: rated_count | round: 2 }}{% else %}null{% endif %},
-        "review_count": {{ review_count }}
-      }{%- unless forloop.last %},{%- endunless -%}
-    {%- endfor -%}
+  {%- for post in site.posts -%}
+    {%- assign comments = site.data.review[post.company_slug] -%}
+    {%- assign review_count = comments | size | default: 0 -%}
+    {%- assign total_rate = 0.0 -%}
+    {%- assign rated_count = 0 -%}
+    {%- if comments -%}
+      {%- for comment in comments -%}
+        {%- assign c_rate = comment[1].rate -%}
+        {%- assign c_rate_str = c_rate | append: "" | strip -%}
+        {%- if c_rate != '' and c_rate != nil and c_rate_str != '' -%}
+          {%- assign total_rate = total_rate | plus: c_rate -%}
+          {%- assign rated_count = rated_count | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {
+      "title": {{ post.title | default: "" | jsonify }},
+      "title_en": {{ post.company_slug | default: "" | replace: "-", " " | jsonify }},
+      "company_slug": {{ post.company_slug | default: "" | jsonify }},
+      "city": {{ post.city | default: "" | markdownify | strip_html | strip_newlines | strip | jsonify }},
+      "industry": {{ post.industry | default: "" | strip | jsonify }},
+      "size": {{ post.size | default: "" | strip | jsonify }},
+      "url": {{ site.baseurl | append: post.url | jsonify }},
+      "rate": {% if rated_count > 0 %}{{ total_rate | times: 1.0 | divided_by: rated_count | round: 2 }}{% else %}null{% endif %},
+      "review_count": {{ review_count }}
+    }{% unless forloop.last %},{% endunless %}
   {%- endfor -%}
 ]
-{%- endcapture -%}
-
-{{ json | lstrip }}

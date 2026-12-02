@@ -215,7 +215,7 @@ layout: default
 
         if (pickerEl && pickerInput && pickerResults) {
             pickerEl.classList.remove('hidden');
-            fetch('{{ "/assets/search.json" | relative_url }}')
+            fetch('{{ "/assets/search.json" | relative_url }}?v={{ site.time | date: "%s" }}')
                 .then(r => r.json())
                 .then(data => { allCompanies = Array.isArray(data) ? data : []; })
                 .catch(() => {});

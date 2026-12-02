@@ -13,7 +13,8 @@ layout: default
     {%- assign total_reviews = total_reviews | plus: p_count -%}
     {%- for comment in p_comments -%}
       {%- assign c_rate = comment[1].rate -%}
-      {%- if c_rate != '' and c_rate != nil -%}
+      {%- assign c_rate_str = c_rate | append: "" | strip -%}
+      {%- if c_rate != '' and c_rate != nil and c_rate_str != '' -%}
         {%- assign total_rate_sum = total_rate_sum | plus: c_rate -%}
         {%- assign total_rated_count = total_rated_count | plus: 1 -%}
       {%- endif -%}
@@ -151,13 +152,14 @@ layout: default
         <div id="default-posts" class="contents">
           {% for post in paginator.posts %}
             {%- assign p_comments = site.data.review[post.company_slug] -%}
-            {%- assign p_count = p_comments | size -%}
+            {%- assign p_count = p_comments | size | default: 0 -%}
             {%- assign p_sum = 0.0 -%}
             {%- assign p_rated = 0 -%}
             {%- if p_comments -%}
               {%- for comment in p_comments -%}
                 {%- assign c_rate = comment[1].rate -%}
-                {%- if c_rate != '' and c_rate != nil -%}
+                {%- assign c_rate_str = c_rate | append: "" | strip -%}
+                {%- if c_rate != '' and c_rate != nil and c_rate_str != '' -%}
                   {%- assign p_sum = p_sum | plus: c_rate -%}
                   {%- assign p_rated = p_rated | plus: 1 -%}
                 {%- endif -%}
@@ -264,6 +266,7 @@ layout: default
     const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
     const PAGE_SIZE = 24;
     const IS_STATIC_PAGINATED_PAGE = {{ paginator.page | default: 1 }} > 1;
+    const SKIP_COMMIT_RE = /^(?:merge\s|revert\s|(?:feat|fix|chore|refactor|style|docs|ci|build|test)(?:[\s(:!\/]|$))/i;
 
     function toPersianDigits(input) {
       return String(input).replace(/\d/g, d => FA_DIGITS[d]);
@@ -274,7 +277,7 @@ layout: default
     }
 
     function formatPersianRate(rate) {
-      if (rate === null || rate === undefined || isNaN(Number(rate))) return '';
+      if (rate === null || rate === undefined || rate === '' || isNaN(Number(rate))) return '';
       const rounded = Math.round(Number(rate) * 10) / 10;
       const str = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
       return toPersianDigits(str.replace('.', '/'));
@@ -321,11 +324,11 @@ layout: default
       if (!norm) return false;
       const keywords = {
         tech: ['فناوری اطلاعات', 'کامپیوتر', 'اینترنت', 'نرم افزار', 'وب', 'بازی رایانه', 'هوش مصنوعی', 'تجارت الکترونیک'],
-        industry: ['تولید', 'صنایع', 'صنعت', 'خودرو', 'نفت', 'گاز', 'پتروشیمی', 'معماری', 'عمران', 'فلز', 'فولاد', 'معدن', 'دارو', 'شیمیایی', 'نیرو', 'کشاورزی'],
+        industry: ['تولید', 'تولد و صنایع', 'صنایع', 'صنعت', 'صناع', 'خودرو', 'automotive', 'نفت', 'گاز', 'پتروشیمی', 'معماری', 'عمران', 'فلز', 'فولاد', 'معدن', 'دارو', 'شیمیایی', 'نیرو', 'کشاورزی', 'نساجی', 'استاندارد'],
         finance: ['مالی', 'بانک', 'بیمه', 'سرمایه', 'بورس', 'اعتباری', 'پرداخت', 'صرافی'],
         telecom: ['مخابرات', 'ارتباطات', 'تلکام', 'اپراتور'],
         education: ['آموزش', 'مدارس', 'مدرسه', 'دانشگاه', 'پژوهش'],
-        retail: ['فروشگاه', 'خرده فروشی', 'عمده فروشی', 'خدمات درمانی', 'پزشکی', 'سلامت', 'تبلیغات', 'بازاریابی', 'گردشگری', 'هتل', 'حمل و نقل', 'لاجستیک', 'رسانه', 'انتشارات', 'کالای مصرفی', 'خوراکی', 'املاک', 'وکالت', 'حقوقی', 'منابع انسانی']
+        retail: ['فروشگاه', 'خرده فروشی', 'عمده فروشی', 'واردات و صادرات', 'خدمات', 'خدماتی', 'درمان', 'پزشکی', 'سلامت', 'تبلیغات', 'بلیغات', 'بازاریابی', 'گردشگری', 'هتل', 'حمل و نقل', 'لاجستیک', 'رسانه', 'انتشارات', 'کالای مصرفی', 'خوراکی', 'مواد غذایی', 'غذا و رستوران', 'املاک', 'وکالت', 'حقوقی', 'منابع انسانی', 'ترجمه', 'تفریحی', 'فرهنگی']
       };
       return (keywords[filterKey] || []).some(kw => norm.includes(kw));
     }
@@ -401,15 +404,67 @@ layout: default
       }).join('');
     }
 
-    // Directory State
-    let searchPages = [];
-    let currentIndustry = 'all';
-    let currentCity = 'all';
-    let currentSort = 'most_reviewed';
-    let currentQuery = '';
-    let currentPage = 1;
-    let hasUserInteracted = false;
+    function buildCompanyLookup(companies) {
+      const map = new Map();
+      for (const c of companies) {
+        if (!c || !c.url) continue;
+        let urlSlug = '';
+        try {
+          urlSlug = decodeURIComponent(c.url).replace(/^\/+|\/+$/g, '').trim();
+        } catch (e) {
+          urlSlug = String(c.url).replace(/^\/+|\/+$/g, '').trim();
+        }
+        if (urlSlug) {
+          map.set(urlSlug, c);
+          map.set(urlSlug.replace(/\u200c/g, '-'), c);
+        }
+        if (c.company_slug) {
+          map.set(String(c.company_slug).trim(), c);
+        }
+      }
+      return map;
+    }
 
+    function parseValidReviewCommits(trees, companyLookup) {
+      if (!Array.isArray(trees) || !companyLookup || companyLookup.size === 0) return [];
+      const valid = [];
+      for (const tree of trees) {
+        const rawMsg = tree && tree.commit && tree.commit.message ? String(tree.commit.message) : '';
+        const firstLine = rawMsg.split('\n')[0].trim();
+        if (!firstLine) continue;
+        if (SKIP_COMMIT_RE.test(firstLine) || firstLine.includes('/patch')) continue;
+
+        const slashIdx = firstLine.indexOf('/');
+        if (slashIdx === -1) continue;
+
+        const rawCandidate = firstLine.slice(slashIdx + 1).trim().replace(/^\/+|\/+$/g, '');
+        if (!rawCandidate) continue;
+
+        let candidateSlug = rawCandidate;
+        try {
+          candidateSlug = decodeURIComponent(rawCandidate);
+        } catch (e) {}
+
+        const match = companyLookup.get(candidateSlug) || companyLookup.get(candidateSlug.replace(/\u200c/g, '-'));
+        if (!match) continue;
+
+        const dateStr = tree.commit && tree.commit.committer && tree.commit.committer.date
+          ? tree.commit.committer.date
+          : '';
+        const commitTs = new Date(dateStr).getTime();
+        if (!commitTs || isNaN(commitTs)) continue;
+
+        valid.push({
+          title: match.title,
+          url: match.url,
+          date: Math.floor(commitTs / 1000),
+          rate: match.rate
+        });
+      }
+      return valid;
+    }
+
+    // Directory State
     const searchInput = document.getElementById('search-input');
     const citySelect = document.getElementById('city-select');
     const sortSelect = document.getElementById('sort-select');
@@ -419,6 +474,14 @@ layout: default
     const searchResultsEl = document.getElementById('search-results');
     const staticPaginationEl = document.getElementById('pagination');
     const dynamicPaginationEl = document.getElementById('dynamic-pagination');
+
+    let searchPages = [];
+    let currentIndustry = 'all';
+    let currentCity = citySelect ? citySelect.value : 'all';
+    let currentSort = sortSelect ? sortSelect.value : 'most_reviewed';
+    let currentQuery = searchInput ? searchInput.value : '';
+    let currentPage = 1;
+    let hasUserInteracted = false;
 
     function updatePillStyles() {
       industryPills.forEach(btn => {
@@ -436,7 +499,8 @@ layout: default
       const monogram = escapeHtml(getMonogram(item.title));
       const industry = escapeHtml(item.industry || '');
       const city = escapeHtml(formatCityLabel(item.city));
-      const hasRate = item.rate !== null && item.rate !== undefined && !isNaN(Number(item.rate));
+      const reviewCount = Number(item.review_count || 0);
+      const hasRate = item.rate !== null && item.rate !== undefined && item.rate !== '' && !isNaN(Number(item.rate));
       const rateHtml = hasRate
         ? `<span class="font-bold text-sm text-[#141518]">${formatPersianRate(item.rate)}</span>${renderStarsHtml(item.rate)}`
         : `<span class="text-xs text-[#7C7D86]">بدون امتیاز</span>`;
@@ -453,7 +517,7 @@ layout: default
           </div>
           <div class="border-t border-[#F1EFEA] pt-3.5 mt-4 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">${rateHtml}</div>
-            <span class="bg-[#F2F0EA] text-[#3A3B42] rounded-lg px-2.5 py-1 text-xs font-medium shrink-0">${formatPersianInt(item.review_count)} تجربه</span>
+            <span class="bg-[#F2F0EA] text-[#3A3B42] rounded-lg px-2.5 py-1 text-xs font-medium shrink-0">${formatPersianInt(reviewCount)} تجربه</span>
           </div>
         </a>`;
     }
@@ -461,18 +525,18 @@ layout: default
     function sortCompanies(list, mode) {
       const copy = list.slice();
       if (mode === 'most_reviewed') {
-        copy.sort((a, b) => (b.review_count - a.review_count) || ((b.rate || 0) - (a.rate || 0)));
+        copy.sort((a, b) => (Number(b.review_count || 0) - Number(a.review_count || 0)) || ((Number(b.rate) || 0) - (Number(a.rate) || 0)));
       } else if (mode === 'highest_rated') {
         copy.sort((a, b) => {
-          const ar = a.rate === null ? -1 : a.rate;
-          const br = b.rate === null ? -1 : b.rate;
-          return (br - ar) || (b.review_count - a.review_count);
+          const ar = a.rate === null || a.rate === undefined ? -1 : Number(a.rate);
+          const br = b.rate === null || b.rate === undefined ? -1 : Number(b.rate);
+          return (br - ar) || (Number(b.review_count || 0) - Number(a.review_count || 0));
         });
       } else if (mode === 'lowest_rated') {
         copy.sort((a, b) => {
-          const ar = a.rate === null ? 999 : a.rate;
-          const br = b.rate === null ? 999 : b.rate;
-          return (ar - br) || (b.review_count - a.review_count);
+          const ar = a.rate === null || a.rate === undefined ? 999 : Number(a.rate);
+          const br = b.rate === null || b.rate === undefined ? 999 : Number(b.rate);
+          return (ar - br) || (Number(b.review_count || 0) - Number(a.review_count || 0));
         });
       } else if (mode === 'alphabetical') {
         copy.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'fa'));
@@ -558,12 +622,13 @@ layout: default
       }
     }
 
-    // Load search.json + latest-reviews.json in parallel
+    // Load search.json + latest-reviews.json in parallel with build-time cache-buster
     Promise.all([
-      fetch('{{ "/assets/search.json" | relative_url }}').then(r => r.json()).catch(() => []),
-      fetch('{{ "/assets/latest-reviews.json" | relative_url }}').then(r => r.json()).catch(() => [])
+      fetch('{{ "/assets/search.json" | relative_url }}?v={{ site.time | date: "%s" }}').then(r => r.json()).catch(() => []),
+      fetch('{{ "/assets/latest-reviews.json" | relative_url }}?v={{ site.time | date: "%s" }}').then(r => r.json()).catch(() => [])
     ]).then(([companies, latest]) => {
       searchPages = Array.isArray(companies) ? companies : [];
+      updatePillStyles();
       renderDynamicCompanies();
 
       const latestItems = Array.isArray(latest) ? latest.slice() : [];
@@ -571,33 +636,28 @@ layout: default
         renderLatestReviews(latestItems);
       }
 
-      // Rate-limit-safe GitHub API check for ultra-recent commits after last Pages build
+      const companyLookup = buildCompanyLookup(searchPages);
+
+      // Rate-limit-safe GitHub API check for verified post-build review commits
       try {
-        fetch('https://api.github.com/repos/tajrobe/tajrobe.github.io/commits?per_page=15')
+        fetch('https://api.github.com/repos/tajrobe/tajrobe.github.io/commits?per_page=30')
           .then(res => res.ok ? res.json() : null)
           .then(trees => {
-            if (!Array.isArray(trees)) return;
-            const newestStaticTs = latestItems.length ? latestItems[0].date * 1000 : 0;
-            const byUrl = new Map(searchPages.map(c => [decodeURIComponent(c.url).replace(/\//g, ''), c]));
-            const fresh = [];
-            for (const tree of trees) {
-              const msg = tree && tree.commit && tree.commit.message ? tree.commit.message : '';
-              if (!msg.includes('/') || msg.includes('/patch')) continue;
-              const commitTs = new Date(tree.commit.committer.date).getTime();
-              if (commitTs <= newestStaticTs + 120000) continue;
-              const urlSlug = decodeURIComponent(msg.split('/')[1] || '').trim();
-              const match = byUrl.get(urlSlug);
-              fresh.push({
-                title: match ? match.title : urlSlug.replaceAll('-', ' '),
-                url: match ? match.url : '/' + encodeURI(urlSlug) + '/',
-                date: Math.floor(commitTs / 1000),
-                rate: match ? match.rate : null
-              });
+            if (!Array.isArray(trees)) {
+              if (latestItems.length === 0) renderLatestReviews([]);
+              return;
             }
-            if (fresh.length > 0) {
+            const validCommits = parseValidReviewCommits(trees, companyLookup);
+            if (validCommits.length < 6) {
+              if (latestItems.length === 0) renderLatestReviews(validCommits);
+              return;
+            }
+            const newestStaticTs = latestItems.length ? latestItems[0].date * 1000 : 0;
+            const fresh = validCommits.filter(item => item.date * 1000 > newestStaticTs + 120000);
+            if (latestItems.length === 0) {
+              renderLatestReviews(validCommits);
+            } else if (fresh.length > 0) {
               renderLatestReviews([...fresh, ...latestItems]);
-            } else if (latestItems.length === 0) {
-              renderLatestReviews([]);
             }
           })
           .catch(() => {
