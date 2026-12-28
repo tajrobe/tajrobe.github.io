@@ -2,8 +2,18 @@
 layout: default
 ---
 
-{%- assign comments = site.data.review[page.company_slug] -%}
-{%- assign comments_count = comments | size -%}
+{%- assign comments = site.data.review[page.company_slug] | sort: 'date' | reverse -%}
+{%- assign unique_comments = "" | split: "" -%}
+{%- assign displayed_emails = "" | split: "" -%}
+
+{%- for comment in comments -%}
+  {%- unless displayed_emails contains comment.email -%}
+    {%- assign displayed_emails = displayed_emails | push: comment.email -%}
+    {%- assign unique_comments = unique_comments | push: comment -%}
+  {%- endunless -%}
+{%- endfor -%}
+
+{%- assign comments_count = unique_comments | size -%}
 {%- assign totalRate = 0.0 -%}
 {%- assign ratedCount = 0 -%}
 {%- assign star5 = 0 -%}
@@ -12,8 +22,8 @@ layout: default
 {%- assign star2 = 0 -%}
 {%- assign star1 = 0 -%}
 
-{%- if comments -%}
-  {%- for comment in comments -%}
+{%- if unique_comments -%}
+  {%- for comment in unique_comments -%}
     {%- assign c_rate_raw = comment[1].rate -%}
     {%- if c_rate_raw != '' and c_rate_raw != nil -%}
       {%- assign c_rate = c_rate_raw | times: 1.0 -%}
@@ -177,7 +187,7 @@ layout: default
             </div>
           {%- endif -%}
 
-          {%- for comment in comments -%}
+          {%- for comment in unique_comments -%}
             {%- assign raw_date = comment[1].date | append: "" | slice: 0, 10 -%}
             {%- assign comment_ts = raw_date | plus: 0 -%}
             {%- assign c_rate_raw = comment[1].rate -%}
