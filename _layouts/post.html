@@ -2,16 +2,20 @@
 layout: default
 ---
 
-{%- assign comments = site.data.review[page.company_slug] | sort: 'date' | reverse -%}
+{%- assign comments = site.data.review[page.company_slug] -%}
 {%- assign unique_comments = "" | split: "" -%}
-{%- assign displayed_emails = "" | split: "" -%}
 
-{%- for comment in comments -%}
-  {%- unless displayed_emails contains comment.email -%}
-    {%- assign displayed_emails = displayed_emails | push: comment.email -%}
-    {%- assign unique_comments = unique_comments | push: comment -%}
-  {%- endunless -%}
-{%- endfor -%}
+{%- if comments != nil and comments.size > 0 -%}
+  {%- assign emails = comments | map: "email" | uniq -%}
+
+  {%- for email in emails -%}
+    {%- if email != nil and email != "" -%}
+      {%- assign user_comments = comments | where: "email", email | sort: "date" -%}
+      {%- assign unique_comments = user_comments | last -%}
+      {%- assign unique_comments = unique_comments | push: latest_comment -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
 
 {%- assign comments_count = unique_comments | size -%}
 {%- assign totalRate = 0.0 -%}
